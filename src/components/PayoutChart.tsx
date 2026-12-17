@@ -89,7 +89,7 @@ function interpolate(points: SeriesPoint[], age: number): number {
   return points[points.length - 1]!.value;
 }
 
-function buildData(result: CalcResult) {
+export function buildChartData(result: CalcResult) {
   const startAge = Math.max(0, Math.min(
     Math.floor(result.currentAge),
     Math.floor(result.retirement.age) - 1,
@@ -157,7 +157,7 @@ function useElementWidth() {
 export function PayoutChart({ result }: { result: CalcResult }) {
   const { ref, width } = useElementWidth();
   const [hoverAge, setHoverAge] = useState<number | null>(null);
-  const data = useMemo(() => buildData(result), [result]);
+  const data = useMemo(() => buildChartData(result), [result]);
 
   const height = width < 560 ? 600 : 560;
   const compact = width < 560;

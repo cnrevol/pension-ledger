@@ -19,7 +19,14 @@ describe('buildCardModel', () => {
     expect(model.width).toBe(1080);
     expect(model.height).toBe(1440);
     expect(model.headline).toContain('2,752');
-    expect(model.rows.map((r) => r.label)).toEqual(['每月领取', '累计领取', '账户领完']);
+    expect(model.scenario.map((s) => s.label)).toEqual(['参保地', '身份', '退休', '缴费年限']);
+    expect(model.rows.map((r) => r.label)).toEqual([
+      '累计领取（到 80 岁）',
+      '全部缴费回收',
+      '账户领完',
+      '多活一年',
+    ]);
+    expect(model.chart.payout.length).toBeGreaterThan(0);
     expect(model.disclaimer).toContain('仅供参考');
   });
 });

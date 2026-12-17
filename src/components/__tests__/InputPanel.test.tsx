@@ -58,6 +58,18 @@ describe('InputPanel', () => {
     expect(base).toHaveTextContent('7,555');
   });
 
+  it('updates the retirement age field when birth changes', () => {
+    const { rerender } = render(
+      <InputPanel value={{ ...DEFAULT_INPUT, birth: '1988-03' }} onChange={vi.fn()} regions={REGIONS} />,
+    );
+    const before = (screen.getByLabelText(/退休年龄/) as HTMLInputElement).value;
+    rerender(
+      <InputPanel value={{ ...DEFAULT_INPUT, birth: '1975-06' }} onChange={vi.fn()} regions={REGIONS} />,
+    );
+    const after = (screen.getByLabelText(/退休年龄/) as HTMLInputElement).value;
+    expect(after).not.toBe(before);
+  });
+
   it('reveals advanced assumptions on demand', async () => {
     render(<InputPanel value={DEFAULT_INPUT} onChange={vi.fn()} regions={REGIONS} />);
     expect(screen.queryByLabelText('计发基数年增长')).not.toBeInTheDocument();

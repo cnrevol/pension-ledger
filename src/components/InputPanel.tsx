@@ -279,7 +279,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
         </div>
         <div>
           <label htmlFor="retirementAge" className="mb-1 block text-stone-500">
-            退休年龄（留空按政策推算 {bounds.legal.toFixed(1)} 岁）
+            退休年龄（政策推算 {bounds.legal.toFixed(1)} 岁）
           </label>
           <div className="flex gap-2">
             <input
@@ -288,8 +288,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
               min={bounds.min}
               max={bounds.max}
               step={0.5}
-              value={value.retirementAgeOverride ?? ''}
-              placeholder={`政策推算 ${bounds.legal.toFixed(1)} 岁`}
+              value={value.retirementAgeOverride ?? Number(bounds.legal.toFixed(2))}
               onChange={(e) => onChange({
                 retirementAgeOverride: e.target.value === '' ? undefined : Number(e.target.value),
               })}
