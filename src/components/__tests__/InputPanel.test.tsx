@@ -33,6 +33,24 @@ describe('InputPanel', () => {
     expect(onChange).toHaveBeenCalledWith({ ratio: 1, monthlyPayment: 7555 * 0.2 });
   });
 
+  it('clamps past and future ratios when switching regions', async () => {
+    const onChange = vi.fn();
+    render(
+      <InputPanel
+        value={{ ...DEFAULT_INPUT, pastRatio: 0.9, futureRatio: 0.9, ratio: 0.9 }}
+        onChange={onChange}
+        regions={REGIONS}
+      />,
+    );
+    await userEvent.selectOptions(screen.getByLabelText('参保地'), 'sh');
+    expect(onChange).toHaveBeenCalledWith({
+      regionId: 'sh',
+      ratio: 0.6,
+      pastRatio: 0.6,
+      futureRatio: 0.6,
+    });
+  });
+
   it('reveals advanced assumptions on demand', async () => {
     render(<InputPanel value={DEFAULT_INPUT} onChange={vi.fn()} regions={REGIONS} />);
     expect(screen.queryByLabelText('计发基数年增长')).not.toBeInTheDocument();

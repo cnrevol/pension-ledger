@@ -1,17 +1,23 @@
 import type { CalcInput, Identity, RegionId, Sex } from '../core/types';
 
 const REGION_IDS: RegionId[] = ['ln', 'sh', 'zj', 'custom'];
-const SEXES: Sex[] = ['male', 'female55', 'female50'];
 
 function isFiniteIn(value: number | null, min: number, max: number): value is number {
   return value !== null && Number.isFinite(value) && value >= min && value <= max;
+}
+
+function decodeSex(raw: string | null): Sex | null {
+  if (raw === 'm' || raw === 'male') return 'male';
+  if (raw === 'f55' || raw === 'female55') return 'female55';
+  if (raw === 'f50' || raw === 'female50') return 'female50';
+  return null;
 }
 
 export function encodeState(input: CalcInput): string {
   const params = new URLSearchParams();
   params.set('r', input.regionId);
   params.set('i', input.identity === 'flexible' ? 'f' : 'e');
-  params.set('s', input.sex);
+  params.set('s', input.sex === 'male' ? 'm' : input.sex === 'female55' ? 'f55' : 'f50');
   params.set('b', input.birth);
   params.set('y', String(input.paidYears));
   params.set('pr', String(input.pastRatio));
@@ -43,9 +49,9 @@ export function decodeState(search: string): Partial<CalcInput> | null {
 
   const identityParam = params.get('i');
   const identity: Identity | null = identityParam === 'f' ? 'flexible' : identityParam === 'e' ? 'employee' : null;
-  const sex = params.get('s') as Sex | null;
+  const sex = decodeSex(params.get('s'));
   const birth = params.get('b');
-  if (!identity || !sex || !SEXES.includes(sex) || !birth || !/^\d{4}-\d{2}$/.test(birth)) return null;
+  if (!identity || !sex || !birth || !/^\d{4}-(0[1-9]|1[0-2])$/.test(birth)) return null;
 
   const paidYears = Number(params.get('y'));
   const pastRatio = Number(params.get('pr'));

@@ -70,4 +70,51 @@ describe('accumulateContributions', () => {
     expect(r.personalCashTotal).toBeCloseTo(130550.4, 0);
     expect(r.pooledContribTotal).toBeCloseTo(261100.8, 0);
   });
+
+  it('uses a custom monthly payment to drive future contributions', () => {
+    const r = accumulateContributions({
+      ...base,
+      birth: '1986-01',
+      today: '2026-01-01',
+      retirementAge: 60,
+      paidYears: 0,
+      futureYears: 10,
+      accountBalance: 0,
+      monthlyPayment: 1511,
+      assumptions: { baseGrowth: 0, accountRate: 0, pensionAdjust: 0 },
+    });
+    expect(r.averageIndex).toBeCloseTo(1, 5);
+    expect(r.accountContribTotal).toBeCloseTo(10 * 12 * 7555 * 0.08, 0);
+  });
+
+  it('keeps accruing account interest after contributions stop', () => {
+    const r = accumulateContributions({
+      ...base,
+      birth: '1976-01',
+      today: '2026-01-01',
+      retirementAge: 60,
+      paidYears: 0,
+      futureYears: 0,
+      accountBalance: 100000,
+      assumptions: { baseGrowth: 0, accountRate: 0.03, pensionAdjust: 0 },
+    });
+    expect(r.futureMonths).toBe(0);
+    expect(r.accountAtRetirement).toBeCloseTo(100000 * Math.pow(1.0025, 120), 0);
+  });
+
+  it('does not clamp a valid tier in any region', () => {
+    for (const region of Object.values(REGIONS)) {
+      for (const tier of region.tiers) {
+        const r = accumulateContributions({
+          ...base,
+          region,
+          paidYears: 0,
+          futureYears: 0,
+          monthlyPayment: tier.base * 0.2,
+          ratio: tier.ratio,
+        });
+        expect(r.ratioClamped, `${region.name} ${tier.ratio}`).toBe(false);
+      }
+    }
+  });
 });

@@ -42,13 +42,24 @@ export function buildMarkers(result: CalcResult, box: ChartBox): ChartMarker[] {
   return markers;
 }
 
-export function PayoutChart({ result }: { result: CalcResult }) {
+export function buildChartBox(result: CalcResult): ChartBox {
   const maxValue = Math.max(
     result.cumulative.toLife,
     result.contributions.personalCash,
     1,
   ) * 1.1;
-  const box: ChartBox = { width: 600, height: 240, minAge: 55, maxAge: 100, maxY: maxValue };
+  const firstAge = result.series[0]?.age ?? 55;
+  return {
+    width: 600,
+    height: 240,
+    minAge: Math.min(55, Math.floor(firstAge)),
+    maxAge: 100,
+    maxY: maxValue,
+  };
+}
+
+export function PayoutChart({ result }: { result: CalcResult }) {
+  const box = buildChartBox(result);
   const points = buildChartPoints(result.series, box);
   const path = points
     .map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x.toFixed(1)},${point.y.toFixed(1)}`)

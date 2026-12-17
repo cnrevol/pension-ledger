@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import QRCode from 'qrcode';
 import type { CalcResult } from '../core/types';
+import { track } from '../lib/analytics';
 import { formatAge, formatCurrency, formatWan } from '../lib/format';
 
 export interface CardModel {
@@ -113,6 +114,7 @@ export function ShareCard({ result, siteUrl }: { result: CalcResult; siteUrl: st
           <a
             href={dataUrl}
             download="pension-card.png"
+            onClick={() => track('share_download')}
             className="block rounded-lg bg-[var(--color-vermilion)] px-4 py-2 text-center text-sm text-white"
           >
             保存图片

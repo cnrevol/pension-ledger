@@ -88,4 +88,23 @@ describe('computePension', () => {
     expect(r.series.at(-1)?.age).toBe(100);
     expect(r.series).toHaveLength(41);
   });
+
+  it('returns null recovery ages when there are no contributions', () => {
+    const r = computePension({
+      ...base,
+      contributions: {
+        ...contrib60,
+        averageIndex: 0,
+        totalMonths: 0,
+        accountAtRetirement: 0,
+        accountContribTotal: 0,
+        pooledContribTotal: 0,
+        personalCashTotal: 0,
+        totalContribTotal: 0,
+      },
+    });
+    expect(r.pooledBreakEvenAge).toBeNull();
+    expect(r.totalBreakEvenAge).toBeNull();
+    expect(Number.isNaN(r.totalMonthly)).toBe(false);
+  });
 });

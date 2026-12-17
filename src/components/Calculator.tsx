@@ -4,6 +4,7 @@ import type { CalcInput, RegionPolicy } from '../core/types';
 import { getRegion, REGIONS } from '../data/regions';
 import { track } from '../lib/analytics';
 import { DEFAULT_INPUT } from '../lib/defaults';
+import { decodeStoredInput } from '../lib/persist';
 import { decodeState, encodeState } from '../lib/urlState';
 import { CTA } from './CTA';
 import { InputPanel } from './InputPanel';
@@ -18,23 +19,30 @@ export function Calculator() {
   const [input, setInput] = useState<CalcInput>(DEFAULT_INPUT);
   const [hydrated, setHydrated] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [urlWarning, setUrlWarning] = useState(false);
 
   useEffect(() => {
-    const fromUrl = decodeState(window.location.search);
-    if (fromUrl) {
-      setInput({ ...DEFAULT_INPUT, ...fromUrl, today: DEFAULT_INPUT.today });
+    const search = window.location.search;
+    if (search) {
+      const fromUrl = decodeState(search);
+      if (fromUrl) {
+        setInput({ ...DEFAULT_INPUT, ...fromUrl, today: DEFAULT_INPUT.today });
+      } else {
+        setUrlWarning(true);
+      }
     } else {
-      try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          setInput({ ...DEFAULT_INPUT, ...(JSON.parse(raw) as Partial<CalcInput>), today: DEFAULT_INPUT.today });
-        }
-      } catch {
-        // ignore malformed storage
+      const stored = decodeStoredInput(window.localStorage.getItem(STORAGE_KEY));
+      if (stored) {
+        setInput({ ...DEFAULT_INPUT, ...stored, today: DEFAULT_INPUT.today });
       }
     }
     setHydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    track('calc_complete');
+  }, [hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -62,6 +70,9 @@ export function Calculator() {
     setInput((prev) => {
       const next = { ...prev, ...patch };
       if ('regionId' in patch) delete next.monthlyPayment;
+      if ('ratio' in patch && !('futureRatio' in patch) && typeof patch.ratio === 'number') {
+        next.futureRatio = patch.ratio;
+      }
       if ('retirementAgeOverride' in patch && patch.retirementAgeOverride === undefined) {
         delete next.retirementAgeOverride;
       }
@@ -74,21 +85,29 @@ export function Calculator() {
   const siteUrl = typeof window === 'undefined'
     ? 'https://example.com'
     : `${window.location.origin}${window.location.pathname}${encodeState(input)}`;
+  const impossible = result.qualification.impossible === true;
 
   return (
-    <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <InputPanel value={input} onChange={handleChange} regions={REGIONS} />
-      <div className="space-y-5">
-        <ResultPanel
-          result={result}
-          onShare={() => {
-            setShareOpen(true);
-            track('share_open');
-          }}
-        />
-        <PayoutChart result={result} />
-        {shareOpen && <ShareCard result={result} siteUrl={siteUrl} />}
-        <CTA />
+    <div>
+      {urlWarning && (
+        <p role="status" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          链接参数无法识别，已使用默认值。
+        </p>
+      )}
+      <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <InputPanel value={input} onChange={handleChange} regions={REGIONS} />
+        <div className="space-y-5">
+          <ResultPanel
+            result={result}
+            onShare={() => {
+              setShareOpen(true);
+              track('share_open');
+            }}
+          />
+          {!impossible && <PayoutChart result={result} />}
+          {!impossible && shareOpen && <ShareCard result={result} siteUrl={siteUrl} />}
+          <CTA />
+        </div>
       </div>
     </div>
   );

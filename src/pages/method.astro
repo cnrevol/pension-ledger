@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { COPY } from '../data/copy';
+import { REGIONS } from '../data/regions';
+
+const regions = Object.values(REGIONS);
 ---
 
 <BaseLayout
@@ -35,6 +38,16 @@ import { COPY } from '../data/copy';
       <h2 class="font-serif text-xl text-stone-900">5. 数据与假设</h2>
       <p>地区数据版本：辽宁、上海、浙江 2026。浙江为按统计工资推算的参考值，实际以参保地最终执行为准。</p>
       <p>默认假设：计发基数年增长 3%、个人账户记账利率 3%、养老金年调整 2%；均可在"高级假设"中修改。</p>
+      <ul class="mt-3 list-disc space-y-1 pl-5 text-xs text-stone-500">
+        {regions.map((region) => (
+          <li>
+            {region.name} · 数据版本 {region.dataVersion}
+            {region.effectiveFrom ? ` · 生效 ${region.effectiveFrom}` : ''}
+            {region.sources.length > 0 ? ` · 来源：${region.sources.join('；')}` : ''}
+            {region.notes ? ` · ${region.notes}` : ''}
+          </li>
+        ))}
+      </ul>
 
       <h2 class="font-serif text-xl text-stone-900">6. 已知局限</h2>
       <p>未处理视同缴费年限、医保、企业年金、个人养老金和跨省转移的细微规则；计算结果以社保经办机构核定为准。</p>

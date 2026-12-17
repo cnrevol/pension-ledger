@@ -46,4 +46,24 @@ describe('ResultPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: /生成.*卡片/ }));
     expect(onShare).toHaveBeenCalled();
   });
+
+  it('does not print a pension when qualification is impossible', () => {
+    const result = calculate({ ...base, paidYears: 1, futureYears: 1 }, REGIONS);
+    render(<ResultPanel result={result} onShare={vi.fn()} />);
+    expect(screen.getByRole('status')).toHaveTextContent('无法按月领取');
+    expect(screen.queryByText('每月养老金')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /生成.*卡片/ })).not.toBeInTheDocument();
+  });
+
+  it('renders a clamped-payment warning', () => {
+    const result = calculate({ ...base, monthlyPayment: 999999 }, REGIONS);
+    render(<ResultPanel result={result} onShare={vi.fn()} />);
+    expect(screen.getByText(/基数上下限/)).toBeInTheDocument();
+  });
+
+  it('renders the zero-payout note when lifespan is before retirement', () => {
+    const result = calculate({ ...base, lifeExpectancy: 55 }, REGIONS);
+    render(<ResultPanel result={result} onShare={vi.fn()} />);
+    expect(screen.getByText(/领取期为 0/)).toBeInTheDocument();
+  });
 });

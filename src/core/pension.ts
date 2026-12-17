@@ -20,6 +20,8 @@ function breakEvenAge(
   retirementAge: number,
   adjust: number,
 ): number | null {
+  if (!Number.isFinite(target) || target <= 0) return null;
+  if (!Number.isFinite(monthly) || monthly <= 0) return null;
   let cumulative = 0;
   for (let m = 0; m < 100 * 12; m += 1) {
     const payment = monthlyAt(m, monthly, adjust);

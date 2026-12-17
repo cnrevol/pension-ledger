@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildChartPoints, buildMarkers } from '../PayoutChart';
+import { buildChartBox, buildChartPoints, buildMarkers } from '../PayoutChart';
 import { calculate } from '../../core/calc';
 import { REGIONS } from '../../data/regions';
 import { DEFAULT_INPUT } from '../../lib/defaults';
@@ -31,5 +31,18 @@ describe('chart geometry', () => {
     const labels = buildMarkers(result, box).map((m) => m.label);
     expect(labels).toContain('账户领完');
     expect(labels).toContain('统筹回收');
+  });
+
+  it('keeps early retirement ages (female50) on the chart', () => {
+    const result = calculate({
+      ...DEFAULT_INPUT,
+      sex: 'female50',
+      birth: '1975-01',
+      today: '2026-01-01',
+    }, REGIONS);
+    const dynamicBox = buildChartBox(result);
+    expect(dynamicBox.minAge).toBeLessThanOrEqual(50);
+    const points = buildChartPoints(result.series, dynamicBox);
+    expect(points.every((p) => p.x >= 0)).toBe(true);
   });
 });

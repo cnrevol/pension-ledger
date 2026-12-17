@@ -35,10 +35,11 @@ export function accumulateContributions(input: ContributionInput): ContributionR
   }
   const minRatio = region.baseMin / region.avgWage;
   const maxRatio = region.baseMax / region.avgWage;
-  if (effectiveRatio < minRatio) {
+  const epsilon = 1e-9;
+  if (effectiveRatio < minRatio - epsilon) {
     effectiveRatio = minRatio;
     ratioClamped = true;
-  } else if (effectiveRatio > maxRatio) {
+  } else if (effectiveRatio > maxRatio + epsilon) {
     effectiveRatio = maxRatio;
     ratioClamped = true;
   }
@@ -55,6 +56,7 @@ export function accumulateContributions(input: ContributionInput): ContributionR
 
   const g = assumptions.baseGrowth;
   const r = assumptions.accountRate;
+  const futureRatio = input.monthlyPayment !== undefined ? effectiveRatio : input.futureRatio;
 
   let accountContribTotal = 0;
   let pooledContribTotal = 0;
@@ -68,9 +70,10 @@ export function accumulateContributions(input: ContributionInput): ContributionR
   }
 
   let accountAtRetirement = input.accountBalance;
-  for (let m = 0; m < futureMonths; m += 1) {
-    const base = region.avgWage * Math.pow(1 + g, m / 12) * input.futureRatio;
+  for (let m = 0; m < monthsToRetirement; m += 1) {
     accountAtRetirement *= 1 + r / 12;
+    if (m >= futureMonths) continue;
+    const base = region.avgWage * Math.pow(1 + g, m / 12) * futureRatio;
     accountAtRetirement += base * region.rates.account;
     accountContribTotal += base * region.rates.account;
     pooledContribTotal += base * pooledRate;
@@ -80,7 +83,7 @@ export function accumulateContributions(input: ContributionInput): ContributionR
   const totalMonths = pastMonths + futureMonths;
   const averageIndex = totalMonths === 0
     ? input.pastRatio
-    : (pastMonths * input.pastRatio + futureMonths * input.futureRatio) / totalMonths;
+    : (pastMonths * input.pastRatio + futureMonths * futureRatio) / totalMonths;
 
   return {
     effectiveRatio,

@@ -44,4 +44,17 @@ describe('url state', () => {
     expect(decodeState('?r=xx&b=bad&y=abc')).toBeNull();
     expect(decodeState('')).toBeNull();
   });
+
+  it('rejects an impossible birth month', () => {
+    expect(decodeState(
+      '?r=ln&i=f&s=m&b=1988-13&y=12&pr=0.6&a=85000&t=0.6&fr=0.6&fy=25&l=85&g=3&rr=3&pa=2',
+    )).toBeNull();
+  });
+
+  it('uses the documented short sex codes', () => {
+    expect(encodeState(input)).toContain('s=m');
+    expect(decodeState(
+      '?r=ln&i=f&s=m&b=1988-03&y=12&pr=0.6&a=85000&t=0.6&fr=0.6&fy=25&l=85&g=3&rr=3&pa=2',
+    )?.sex).toBe('male');
+  });
 });

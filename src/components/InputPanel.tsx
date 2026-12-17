@@ -36,16 +36,17 @@ export function InputPanel({ value, onChange, regions }: Props) {
     const next = id === 'custom'
       ? getRegion('custom', value.customBases ?? { pensionBase: 7000, base60: 4200 })
       : regions[id];
-    const ratio = next.tiers.some((t) => t.ratio === value.ratio) ? value.ratio : 0.6;
+    const clamp = (r: number) => (next.tiers.some((t) => t.ratio === r) ? r : 0.6);
+    const ratio = clamp(value.ratio);
+    const pastRatio = clamp(value.pastRatio);
+    const futureRatio = clamp(value.futureRatio);
+    const patch: Partial<CalcInput> = { regionId: id, ratio };
+    if (pastRatio !== value.pastRatio) patch.pastRatio = pastRatio;
+    if (futureRatio !== value.futureRatio) patch.futureRatio = futureRatio;
     if (id === 'custom') {
-      onChange({
-        regionId: id,
-        ratio,
-        customBases: value.customBases ?? { pensionBase: 7000, base60: 4200 },
-      });
-    } else {
-      onChange({ regionId: id, ratio });
+      patch.customBases = value.customBases ?? { pensionBase: 7000, base60: 4200 };
     }
+    onChange(patch);
   }
 
   function handleTier(ratio: number) {
@@ -135,7 +136,10 @@ export function InputPanel({ value, onChange, regions }: Props) {
             <select
               id="sex"
               value={value.sex}
-              onChange={(e) => onChange({ sex: e.target.value as CalcInput['sex'] })}
+              onChange={(e) => onChange({
+                sex: e.target.value as CalcInput['sex'],
+                retirementAgeOverride: undefined,
+              })}
               className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2"
             >
               <option value="male">男</option>
@@ -149,7 +153,7 @@ export function InputPanel({ value, onChange, regions }: Props) {
               id="birth"
               type="month"
               value={value.birth}
-              onChange={(e) => onChange({ birth: e.target.value })}
+              onChange={(e) => onChange({ birth: e.target.value, retirementAgeOverride: undefined })}
               className="w-full rounded-lg border border-stone-300 px-3 py-2"
             />
           </div>
@@ -258,7 +262,7 @@ export function InputPanel({ value, onChange, regions }: Props) {
 
         <div>
           <label htmlFor="retirementAge" className="mb-1 block text-stone-500">
-            退休年龄（政策推算 {bounds.legal.toFixed(1)} 岁）
+            退休年龄（留空按政策推算 {bounds.legal.toFixed(1)} 岁）
           </label>
           <div className="flex gap-2">
             <input
@@ -267,8 +271,11 @@ export function InputPanel({ value, onChange, regions }: Props) {
               min={bounds.min}
               max={bounds.max}
               step={0.5}
-              value={value.retirementAgeOverride ?? Number(bounds.legal.toFixed(1))}
-              onChange={(e) => onChange({ retirementAgeOverride: Number(e.target.value) })}
+              value={value.retirementAgeOverride ?? ''}
+              placeholder={`政策推算 ${bounds.legal.toFixed(1)} 岁`}
+              onChange={(e) => onChange({
+                retirementAgeOverride: e.target.value === '' ? undefined : Number(e.target.value),
+              })}
               className="w-full rounded-lg border border-stone-300 px-3 py-2"
             />
             <button
