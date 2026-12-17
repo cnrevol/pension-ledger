@@ -1,0 +1,42 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { InputPanel } from '../InputPanel';
+import { REGIONS } from '../../data/regions';
+import { DEFAULT_INPUT } from '../../lib/defaults';
+
+describe('InputPanel', () => {
+  it('renders only the tiers the region provides', () => {
+    render(
+      <InputPanel
+        value={{ ...DEFAULT_INPUT, regionId: 'sh' }}
+        onChange={vi.fn()}
+        regions={REGIONS}
+      />,
+    );
+    expect(screen.getByRole('button', { name: '60%' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '70%' })).not.toBeInTheDocument();
+  });
+
+  it('switches region and keeps the tier valid', async () => {
+    const onChange = vi.fn();
+    render(<InputPanel value={DEFAULT_INPUT} onChange={onChange} regions={REGIONS} />);
+    await userEvent.selectOptions(screen.getByLabelText('参保地'), 'sh');
+    expect(onChange).toHaveBeenCalledWith({ regionId: 'sh', ratio: 0.6 });
+  });
+
+  it('recomputes monthly payment when the tier changes', async () => {
+    const onChange = vi.fn();
+    render(<InputPanel value={DEFAULT_INPUT} onChange={onChange} regions={REGIONS} />);
+    await userEvent.click(screen.getByRole('button', { name: '100%' }));
+    expect(onChange).toHaveBeenCalledWith({ ratio: 1, monthlyPayment: 7555 * 0.2 });
+  });
+
+  it('reveals advanced assumptions on demand', async () => {
+    render(<InputPanel value={DEFAULT_INPUT} onChange={vi.fn()} regions={REGIONS} />);
+    expect(screen.queryByLabelText('计发基数年增长')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText('高级假设'));
+    expect(screen.getByLabelText('计发基数年增长')).toBeInTheDocument();
+  });
+});

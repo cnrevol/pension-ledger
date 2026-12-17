@@ -1,0 +1,354 @@
+import { useState } from 'react';
+import type { CalcInput, RegionId, RegionPolicy } from '../core/types';
+import { retirementAgeBounds } from '../core/retirement';
+import { getRegion } from '../data/regions';
+
+interface Props {
+  value: CalcInput;
+  onChange: (patch: Partial<CalcInput>) => void;
+  regions: Record<'ln' | 'sh' | 'zj', RegionPolicy>;
+}
+
+const REGION_OPTIONS: Array<{ id: RegionId; name: string }> = [
+  { id: 'ln', name: '辽宁' },
+  { id: 'sh', name: '上海' },
+  { id: 'zj', name: '浙江' },
+  { id: 'custom', name: '其他地区（手动输入）' },
+];
+
+function ratioLabel(ratio: number): string {
+  return `${Math.round(ratio * 100)}%`;
+}
+
+export function InputPanel({ value, onChange, regions }: Props) {
+  const [advanced, setAdvanced] = useState(false);
+  const region = value.regionId === 'custom'
+    ? getRegion('custom', value.customBases ?? { pensionBase: 7000, base60: 4200 })
+    : regions[value.regionId];
+  const personalRate = value.identity === 'flexible'
+    ? region.rates.flexibleTotal
+    : region.rates.employeePersonal;
+  const currentBase = region.tiers.find((t) => t.ratio === value.ratio)?.base
+    ?? region.avgWage * value.ratio;
+  const bounds = retirementAgeBounds(value.sex, value.birth);
+
+  function handleRegion(id: RegionId) {
+    const next = id === 'custom'
+      ? getRegion('custom', value.customBases ?? { pensionBase: 7000, base60: 4200 })
+      : regions[id];
+    const ratio = next.tiers.some((t) => t.ratio === value.ratio) ? value.ratio : 0.6;
+    if (id === 'custom') {
+      onChange({
+        regionId: id,
+        ratio,
+        customBases: value.customBases ?? { pensionBase: 7000, base60: 4200 },
+      });
+    } else {
+      onChange({ regionId: id, ratio });
+    }
+  }
+
+  function handleTier(ratio: number) {
+    const base = region.tiers.find((t) => t.ratio === ratio)?.base ?? region.avgWage * ratio;
+    onChange({ ratio, monthlyPayment: base * personalRate });
+  }
+
+  return (
+    <section className="rounded-2xl border border-stone-200 bg-white/70 p-5">
+      <h2 className="mb-4 font-serif text-lg text-stone-900">测算参数</h2>
+
+      <div className="space-y-4 text-sm">
+        <div>
+          <label htmlFor="region" className="mb-1 block text-stone-500">参保地</label>
+          <select
+            id="region"
+            value={value.regionId}
+            onChange={(e) => handleRegion(e.target.value as RegionId)}
+            className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2"
+          >
+            {REGION_OPTIONS.map((option) => (
+              <option key={option.id} value={option.id}>{option.name}</option>
+            ))}
+          </select>
+        </div>
+
+        {value.regionId === 'custom' && (
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="customPensionBase" className="mb-1 block text-stone-500">计发基数</label>
+              <input
+                id="customPensionBase"
+                type="number"
+                value={value.customBases?.pensionBase ?? 7000}
+                onChange={(e) => onChange({
+                  customBases: {
+                    pensionBase: Number(e.target.value),
+                    base60: value.customBases?.base60 ?? 4200,
+                  },
+                })}
+                className="w-full rounded-lg border border-stone-300 px-3 py-2"
+              />
+            </div>
+            <div>
+              <label htmlFor="customBase60" className="mb-1 block text-stone-500">60% 基数</label>
+              <input
+                id="customBase60"
+                type="number"
+                value={value.customBases?.base60 ?? 4200}
+                onChange={(e) => onChange({
+                  customBases: {
+                    pensionBase: value.customBases?.pensionBase ?? 7000,
+                    base60: Number(e.target.value),
+                  },
+                })}
+                className="w-full rounded-lg border border-stone-300 px-3 py-2"
+              />
+            </div>
+          </div>
+        )}
+
+        <div>
+          <span className="mb-1 block text-stone-500">参保身份</span>
+          <div role="group" aria-label="参保身份" className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              aria-pressed={value.identity === 'flexible'}
+              onClick={() => onChange({ identity: 'flexible' })}
+              className={`rounded-lg border px-3 py-2 ${value.identity === 'flexible' ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-300'}`}
+            >
+              灵活就业
+            </button>
+            <button
+              type="button"
+              aria-pressed={value.identity === 'employee'}
+              onClick={() => onChange({ identity: 'employee' })}
+              className={`rounded-lg border px-3 py-2 ${value.identity === 'employee' ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-300'}`}
+            >
+              企业职工
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="sex" className="mb-1 block text-stone-500">性别</label>
+            <select
+              id="sex"
+              value={value.sex}
+              onChange={(e) => onChange({ sex: e.target.value as CalcInput['sex'] })}
+              className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2"
+            >
+              <option value="male">男</option>
+              <option value="female55">女（原 55）</option>
+              <option value="female50">女（原 50）</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="birth" className="mb-1 block text-stone-500">出生年月</label>
+            <input
+              id="birth"
+              type="month"
+              value={value.birth}
+              onChange={(e) => onChange({ birth: e.target.value })}
+              className="w-full rounded-lg border border-stone-300 px-3 py-2"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="paidYears" className="mb-1 block text-stone-500">已缴年限</label>
+            <input
+              id="paidYears"
+              type="number"
+              min={0}
+              max={44}
+              step={0.5}
+              value={value.paidYears}
+              onChange={(e) => onChange({ paidYears: Number(e.target.value) })}
+              className="w-full rounded-lg border border-stone-300 px-3 py-2"
+            />
+          </div>
+          <div>
+            <label htmlFor="pastRatio" className="mb-1 block text-stone-500">过去平均档次</label>
+            <select
+              id="pastRatio"
+              value={value.pastRatio}
+              onChange={(e) => onChange({ pastRatio: Number(e.target.value) })}
+              className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2"
+            >
+              {region.tiers.map((tier) => (
+                <option key={tier.ratio} value={tier.ratio}>{ratioLabel(tier.ratio)}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="accountBalance" className="mb-1 block text-stone-500">个人账户余额（元）</label>
+          <input
+            id="accountBalance"
+            type="number"
+            min={0}
+            step={1000}
+            value={value.accountBalance}
+            onChange={(e) => onChange({ accountBalance: Number(e.target.value) })}
+            className="w-full rounded-lg border border-stone-300 px-3 py-2"
+          />
+        </div>
+
+        <div>
+          <span className="mb-1 block text-stone-500">缴费档次</span>
+          <div role="group" aria-label="缴费档次" className="flex flex-wrap gap-2">
+            {region.tiers.map((tier) => (
+              <button
+                key={tier.ratio}
+                type="button"
+                aria-pressed={value.ratio === tier.ratio}
+                onClick={() => handleTier(tier.ratio)}
+                className={`rounded-full border px-3 py-1.5 ${value.ratio === tier.ratio ? 'border-[var(--color-vermilion)] bg-[var(--color-vermilion)] text-white' : 'border-stone-300'}`}
+              >
+                {ratioLabel(tier.ratio)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="monthlyPayment" className="mb-1 block text-stone-500">当前月缴（元）</label>
+          <input
+            id="monthlyPayment"
+            type="number"
+            min={0}
+            step={10}
+            value={Math.round(value.monthlyPayment ?? currentBase * personalRate)}
+            onChange={(e) => onChange({ monthlyPayment: Number(e.target.value) })}
+            className="w-full rounded-lg border border-stone-300 px-3 py-2"
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="futureRatio" className="mb-1 block text-stone-500">未来平均档次</label>
+            <select
+              id="futureRatio"
+              value={value.futureRatio}
+              onChange={(e) => onChange({ futureRatio: Number(e.target.value) })}
+              className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2"
+            >
+              {region.tiers.map((tier) => (
+                <option key={tier.ratio} value={tier.ratio}>{ratioLabel(tier.ratio)}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="futureYears" className="mb-1 block text-stone-500">计划继续缴几年</label>
+            <input
+              id="futureYears"
+              type="number"
+              min={0}
+              max={44}
+              step={0.5}
+              value={value.futureYears}
+              onChange={(e) => onChange({ futureYears: Number(e.target.value) })}
+              className="w-full rounded-lg border border-stone-300 px-3 py-2"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="retirementAge" className="mb-1 block text-stone-500">
+            退休年龄（政策推算 {bounds.legal.toFixed(1)} 岁）
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="retirementAge"
+              type="number"
+              min={bounds.min}
+              max={bounds.max}
+              step={0.5}
+              value={value.retirementAgeOverride ?? Number(bounds.legal.toFixed(1))}
+              onChange={(e) => onChange({ retirementAgeOverride: Number(e.target.value) })}
+              className="w-full rounded-lg border border-stone-300 px-3 py-2"
+            />
+            <button
+              type="button"
+              onClick={() => onChange({ retirementAgeOverride: undefined })}
+              className="whitespace-nowrap rounded-lg border border-stone-300 px-3 py-2"
+            >
+              按政策
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="lifeExpectancy" className="mb-1 block text-stone-500">
+            预期寿命：{value.lifeExpectancy} 岁
+          </label>
+          <input
+            id="lifeExpectancy"
+            type="range"
+            min={60}
+            max={100}
+            value={value.lifeExpectancy}
+            onChange={(e) => onChange({ lifeExpectancy: Number(e.target.value) })}
+            className="w-full"
+          />
+          <p className="mt-1 text-xs text-stone-400">全国人均预期寿命约 79 岁；健康预期寿命约 69 岁。</p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setAdvanced((open) => !open)}
+          className="text-sm text-stone-500 underline underline-offset-4"
+        >
+          高级假设
+        </button>
+
+        {advanced && (
+          <div className="grid grid-cols-3 gap-3 rounded-xl bg-stone-50 p-3">
+            <div>
+              <label htmlFor="baseGrowth" className="mb-1 block text-xs text-stone-500">计发基数年增长</label>
+              <input
+                id="baseGrowth"
+                type="number"
+                step={0.1}
+                value={(value.assumptions.baseGrowth * 100).toFixed(1)}
+                onChange={(e) => onChange({
+                  assumptions: { ...value.assumptions, baseGrowth: Number(e.target.value) / 100 },
+                })}
+                className="w-full rounded-lg border border-stone-300 px-2 py-1.5"
+              />
+            </div>
+            <div>
+              <label htmlFor="accountRate" className="mb-1 block text-xs text-stone-500">记账利率</label>
+              <input
+                id="accountRate"
+                type="number"
+                step={0.1}
+                value={(value.assumptions.accountRate * 100).toFixed(1)}
+                onChange={(e) => onChange({
+                  assumptions: { ...value.assumptions, accountRate: Number(e.target.value) / 100 },
+                })}
+                className="w-full rounded-lg border border-stone-300 px-2 py-1.5"
+              />
+            </div>
+            <div>
+              <label htmlFor="pensionAdjust" className="mb-1 block text-xs text-stone-500">养老金年调整</label>
+              <input
+                id="pensionAdjust"
+                type="number"
+                step={0.1}
+                value={(value.assumptions.pensionAdjust * 100).toFixed(1)}
+                onChange={(e) => onChange({
+                  assumptions: { ...value.assumptions, pensionAdjust: Number(e.target.value) / 100 },
+                })}
+                className="w-full rounded-lg border border-stone-300 px-2 py-1.5"
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
