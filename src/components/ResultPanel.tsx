@@ -196,6 +196,24 @@ export function ResultPanel({ result, onShare, children }: Props) {
             </div>
 
             <div className="mt-4 space-y-4 text-sm leading-6">
+              <section className="rounded-xl bg-stone-50 p-3 text-xs leading-6 text-stone-600">
+                <p>
+                  缴费年限 = 已缴 {f.pastYears.toFixed(2)} 年 + 计划继续缴 {f.futureYears.toFixed(2)} 年 ={' '}
+                  {f.contributionYears.toFixed(2)} 年
+                  {f.futureYears < f.plannedFutureYears - 0.01 && (
+                    <span className="text-amber-700">
+                      （原计划 {f.plannedFutureYears.toFixed(1)} 年，因距退休只有 {f.futureYears.toFixed(2)} 年而截断）
+                    </span>
+                  )}
+                </p>
+                <p>
+                  平均缴费指数 = ({f.pastYears.toFixed(2)} × {(f.pastRatio * 100).toFixed(0)}% +{' '}
+                  {f.futureYears.toFixed(2)} × {(f.futureRatio * 100).toFixed(0)}%) ÷{' '}
+                  {f.contributionYears.toFixed(2)} = {(f.averageIndex * 100).toFixed(1)}%
+                </p>
+                <p>退休 {result.retirement.age.toFixed(1)} 岁 → 计发月数 {f.annuityMonths}</p>
+              </section>
+
               <section>
                 <p className="font-medium text-stone-900">基础养老金</p>
                 <p className="mt-1 rounded-lg bg-stone-50 p-2 font-mono text-xs text-stone-600">

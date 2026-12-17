@@ -98,6 +98,11 @@ export interface CalcResult {
     pensionBaseAtRetirement: number;
     averageIndex: number;
     contributionYears: number;
+    pastYears: number;
+    futureYears: number;
+    plannedFutureYears: number;
+    pastRatio: number;
+    futureRatio: number;
     accountAtRetirement: number;
     annuityMonths: number;
     basic: number;
