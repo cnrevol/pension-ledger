@@ -1,0 +1,49 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { ResultPanel } from '../ResultPanel';
+import { calculate } from '../../core/calc';
+import { REGIONS } from '../../data/regions';
+import { DEFAULT_INPUT } from '../../lib/defaults';
+
+const base = {
+  ...DEFAULT_INPUT,
+  birth: '1966-01',
+  paidYears: 30,
+  accountBalance: 130550.4,
+  futureYears: 0,
+  assumptions: { baseGrowth: 0, accountRate: 0, pensionAdjust: 0 },
+  today: '2026-01-01',
+};
+
+describe('ResultPanel', () => {
+  it('shows the headline, breakdown and recovery labels', () => {
+    const result = calculate(base, REGIONS);
+    render(<ResultPanel result={result} onShare={vi.fn()} />);
+    expect(screen.getByText('2,752')).toBeInTheDocument();
+    expect(screen.getByText(/1,813/)).toBeInTheDocument();
+    expect(screen.getByText(/939/)).toBeInTheDocument();
+    expect(screen.getByText(/缴费回收/)).toBeInTheDocument();
+  });
+
+  it('hides pooled and total recovery lines for employees', () => {
+    const result = calculate({ ...base, identity: 'employee' }, REGIONS);
+    render(<ResultPanel result={result} onShare={vi.fn()} />);
+    expect(screen.queryByText(/统筹回收/)).not.toBeInTheDocument();
+    expect(screen.getByText(/个人缴费.*可继承/)).toBeInTheDocument();
+  });
+
+  it('shows the qualification card when years are short', () => {
+    const result = calculate({ ...base, birth: '1970-01', paidYears: 5, futureYears: 5 }, REGIONS);
+    render(<ResultPanel result={result} onShare={vi.fn()} />);
+    expect(screen.getByRole('status')).toHaveTextContent('最低');
+  });
+
+  it('calls onShare from the share button', async () => {
+    const onShare = vi.fn();
+    render(<ResultPanel result={calculate(base, REGIONS)} onShare={onShare} />);
+    await userEvent.click(screen.getByRole('button', { name: /生成.*卡片/ }));
+    expect(onShare).toHaveBeenCalled();
+  });
+});
