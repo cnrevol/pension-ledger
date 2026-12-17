@@ -1,11 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #faf8f2;
-  --color-ink: #1c1b18;
-  --color-vermilion: #c8452f;
+  --color-paper: #f3f4f1;
+  --color-sheet: #ffffff;
+  --color-ink: #1b2430;
+  --color-vermilion: #b23a2e;
   --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  --font-serif: "Songti SC", "SimSun", "Noto Serif SC", serif;
+  --font-serif: "FangSong", "STFangsong", "Songti SC", "SimSun", serif;
+
+  --color-stone-50: #f7f8f5;
+  --color-stone-100: #eef0ea;
+  --color-stone-200: #d9ddd5;
+  --color-stone-300: #c3c8bf;
+  --color-stone-400: #8a94a3;
+  --color-stone-500: #6b7280;
+  --color-stone-600: #4b5563;
+  --color-stone-700: #374151;
+  --color-stone-800: #1f2937;
+  --color-stone-900: #1b2430;
 }
 
 html {
@@ -23,7 +35,7 @@ body {
 }
 
 ::selection {
-  background: rgba(200, 69, 47, 0.16);
+  background: rgba(178, 58, 46, 0.16);
 }
 
 :focus-visible {
@@ -31,29 +43,31 @@ body {
   outline-offset: 2px;
 }
 
-.ledger-bg {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 39px,
-    rgba(28, 27, 24, 0.035) 39px,
-    rgba(28, 27, 24, 0.035) 40px
-  );
-}
-
-.stamp-sm {
+.seal {
   display: inline-grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  transform: rotate(-6deg);
-  border: 1.5px solid var(--color-vermilion);
-  border-radius: 8px;
+  width: 88px;
+  height: 88px;
+  transform: rotate(-8deg);
+  border: 2px solid var(--color-vermilion);
+  border-radius: 50%;
   color: var(--color-vermilion);
   font-family: var(--font-serif);
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  opacity: 0.75;
+  font-size: 15px;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-align: center;
+  opacity: 0.88;
+  position: relative;
+}
+
+.seal::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.55;
 }
 
 @media (prefers-reduced-motion: reduce) {

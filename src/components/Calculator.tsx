@@ -114,7 +114,7 @@ export function Calculator() {
           {isDesktop ? (
             <InputPanel value={input} onChange={handleChange} regions={REGIONS} />
           ) : (
-            <details className="rounded-2xl border border-stone-200 bg-white/80 p-4">
+            <details className="rounded-md border border-stone-300 bg-white/80 p-4">
               <summary className="cursor-pointer text-sm font-medium text-stone-700">调整测算参数</summary>
               <div className="mt-4">
                 <InputPanel value={input} onChange={handleChange} regions={REGIONS} bare />
@@ -149,7 +149,7 @@ export function Calculator() {
           onClick={() => setShareOpen(false)}
         >
           <div
-            className="relative w-full max-w-4xl rounded-3xl bg-[var(--color-paper)] p-4 shadow-2xl md:p-5"
+            className="relative w-full max-w-4xl rounded-lg bg-white p-4 shadow-2xl md:p-5"
             onClick={(event) => event.stopPropagation()}
           >
             <button
@@ -161,7 +161,7 @@ export function Calculator() {
               ×
             </button>
             <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_250px] md:items-center md:gap-6">
-              <div className="flex items-center justify-center rounded-2xl bg-white p-3">
+              <div className="flex items-center justify-center rounded-md bg-white p-3">
                 <ShareCard result={result} siteUrl={siteUrl} />
               </div>
               <div className="px-1 md:pr-2">

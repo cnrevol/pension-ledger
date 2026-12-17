@@ -26,11 +26,11 @@ interface SeriesPoint {
   value: number;
 }
 
-const PAYOUT = '#f47230';
-const CONTRIBUTION = '#257de0';
-const INK = '#1c1b18';
-const MUTED = '#78716c';
-const GRID = '#e7e5e4';
+const PAYOUT = '#b5552f';
+const CONTRIBUTION = '#1f6f9e';
+const INK = '#1b2430';
+const MUTED = '#6b7280';
+const GRID = '#dfe3dc';
 
 export function buildChartPoints(series: Array<{ age: number; cumulative: number }>, box: ChartBox): ChartPoint[] {
   return series.map((point) => ({
@@ -246,7 +246,7 @@ export function PayoutChart({ result }: { result: CalcResult }) {
   const tooltipX = hoverAge === null ? 0 : Math.max(margin.left, Math.min(width - 178, ageToX(hoverAge) + 12));
 
   return (
-    <div ref={ref} data-testid="chart" className="rounded-2xl border border-stone-200 bg-white/80 p-3 md:p-4">
+    <div ref={ref} data-testid="chart" className="rounded-md border border-stone-300 bg-white p-3 md:p-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h3 className="font-serif text-lg text-stone-900">一生的养老金账本</h3>
@@ -275,9 +275,9 @@ export function PayoutChart({ result }: { result: CalcResult }) {
         onPointerMove={handleMove}
         onPointerLeave={() => setHoverAge(null)}
       >
-        <rect x={ageToX(data.startAge)} y={panel1Top} width={ageToX(data.retirement) - ageToX(data.startAge)} height={panel1Bottom - panel1Top} fill="#f5f5f4" opacity="0.7" />
-        <rect x={ageToX(data.retirement)} y={panel1Top} width={ageToX(data.endAge) - ageToX(data.retirement)} height={panel1Bottom - panel1Top} fill="#fdf6f2" opacity="0.55" />
-        <rect x={ageToX(result.breakEven.accountExhaustAge)} y={panel1Top} width={ageToX(data.endAge) - ageToX(result.breakEven.accountExhaustAge)} height={panel1Bottom - panel1Top} fill="#c8452f" opacity="0.035" />
+        <rect x={ageToX(data.startAge)} y={panel1Top} width={ageToX(data.retirement) - ageToX(data.startAge)} height={panel1Bottom - panel1Top} fill="#f4f5f2" opacity="0.7" />
+        <rect x={ageToX(data.retirement)} y={panel1Top} width={ageToX(data.endAge) - ageToX(data.retirement)} height={panel1Bottom - panel1Top} fill="#fbf3f1" opacity="0.55" />
+        <rect x={ageToX(result.breakEven.accountExhaustAge)} y={panel1Top} width={ageToX(data.endAge) - ageToX(result.breakEven.accountExhaustAge)} height={panel1Bottom - panel1Top} fill="#b23a2e" opacity="0.035" />
 
         {y1Ticks.map((tick) => (
           <g key={`y1-${tick}`}>
@@ -334,7 +334,7 @@ export function PayoutChart({ result }: { result: CalcResult }) {
             <g key={marker.label}>
               <line x1={markerX} x2={markerX} y1={panel1Top} y2={panel2Bottom} stroke={marker.stroke} strokeDasharray={marker.dash} strokeWidth="1" opacity={marker.opacity} />
               <circle cx={labelX + 5} cy={labelY - 3} r="3" fill={marker.stroke} />
-              <rect x={labelX} y={labelY - 12} width={labelWidth} height="16" rx="3" fill="#faf8f2" opacity="0.92" />
+              <rect x={labelX} y={labelY - 12} width={labelWidth} height="16" rx="3" fill="#ffffff" opacity="0.92" />
               <text x={labelX + 12} y={labelY} fontSize={compact ? 10 : 10} fill={INK}>{marker.label}</text>
             </g>
           );
@@ -342,7 +342,7 @@ export function PayoutChart({ result }: { result: CalcResult }) {
 
         {result.breakEven.totalAge !== null && result.breakEven.totalAge <= data.endAge && (
           <g>
-            <circle cx={ageToX(result.breakEven.totalAge)} cy={y1(result.contributions.personalCash)} r="5" fill={PAYOUT} stroke="#faf8f2" strokeWidth="2" />
+            <circle cx={ageToX(result.breakEven.totalAge)} cy={y1(result.contributions.personalCash)} r="5" fill={PAYOUT} stroke="#ffffff" strokeWidth="2" />
             <text x={ageToX(result.breakEven.totalAge) + 8} y={y1(result.contributions.personalCash) - 8} fontSize={compact ? 10 : 10} fill={INK}>
               回收点
             </text>
@@ -351,12 +351,12 @@ export function PayoutChart({ result }: { result: CalcResult }) {
 
         {result.lifeExpectancy >= data.startAge && result.lifeExpectancy <= data.endAge && (
           <>
-            <circle cx={ageToX(result.lifeExpectancy)} cy={y1(result.cumulative.toLife)} r="5" fill={PAYOUT} stroke="#faf8f2" strokeWidth="2" />
+            <circle cx={ageToX(result.lifeExpectancy)} cy={y1(result.cumulative.toLife)} r="5" fill={PAYOUT} stroke="#ffffff" strokeWidth="2" />
             <text x={ageToX(result.lifeExpectancy) - 8} y={y1(result.cumulative.toLife) - 10} textAnchor="end" fontSize={compact ? 10 : 11} fontWeight="600" fill={INK}>
               {formatWan(result.cumulative.toLife)}
             </text>
 
-            <circle cx={ageToX(result.lifeExpectancy)} cy={y2(result.cumulative.monthlyAtLife)} r="4" fill={PAYOUT} stroke="#faf8f2" strokeWidth="2" />
+            <circle cx={ageToX(result.lifeExpectancy)} cy={y2(result.cumulative.monthlyAtLife)} r="4" fill={PAYOUT} stroke="#ffffff" strokeWidth="2" />
             <text x={ageToX(result.lifeExpectancy) + 8} y={y2(result.cumulative.monthlyAtLife) + 4} fontSize={compact ? 10 : 10} fill={INK}>
               {formatCurrency(result.cumulative.monthlyAtLife)} 元
             </text>
@@ -370,8 +370,8 @@ export function PayoutChart({ result }: { result: CalcResult }) {
         {hoverAge !== null && (
           <g pointerEvents="none">
             <line x1={ageToX(hoverAge)} x2={ageToX(hoverAge)} y1={panel1Top} y2={panel2Bottom} stroke={INK} strokeWidth="1" opacity="0.25" />
-            <circle cx={ageToX(hoverAge)} cy={y1(hoverPayout)} r="4" fill={PAYOUT} stroke="#faf8f2" strokeWidth="2" />
-            <rect x={tooltipX} y={panel1Top + 4} width="166" height="82" rx="6" fill="#ffffff" stroke="#e7e5e4" />
+            <circle cx={ageToX(hoverAge)} cy={y1(hoverPayout)} r="4" fill={PAYOUT} stroke="#ffffff" strokeWidth="2" />
+            <rect x={tooltipX} y={panel1Top + 4} width="166" height="82" rx="6" fill="#ffffff" stroke="#dfe3dc" />
             <text x={tooltipX + 10} y={panel1Top + 22} fontSize="11" fontWeight="600" fill={INK}>{Math.round(hoverAge)} 岁</text>
             <text x={tooltipX + 10} y={panel1Top + 40} fontSize="10" fill={MUTED}>累计领取</text>
             <text x={tooltipX + 156} y={panel1Top + 40} fontSize="10" textAnchor="end" fill={INK}>{formatWan(hoverPayout)}</text>
@@ -393,7 +393,7 @@ export function PayoutChart({ result }: { result: CalcResult }) {
         {(result.meta.assumptions.pensionAdjust * 100).toFixed(1)}%），不是记账利率或计发基数增长率。
       </p>
 
-      <details className="mt-3 rounded-xl border border-stone-200 bg-white p-3">
+      <details className="mt-3 rounded-xl border border-stone-300 bg-white p-3">
         <summary className="cursor-pointer text-xs text-stone-500">查看数据表</summary>
         <table className="mt-2 w-full text-left text-xs tabular-nums">
           <thead className="text-stone-400">

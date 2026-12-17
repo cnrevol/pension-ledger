@@ -35,30 +35,30 @@ export async function renderCardToDataUrl(model: CardModel): Promise<string> {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D not available');
 
-  ctx.fillStyle = '#faf8f2';
+  ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, model.width, model.height);
 
-  ctx.fillStyle = '#1c1b18';
-  ctx.font = 'bold 40px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = '#1b2430';
+  ctx.font = 'bold 40px "FangSong", "STFangsong", "Songti SC", serif';
   ctx.fillText('养老账本', 80, 130);
-  ctx.fillStyle = '#78716c';
+  ctx.fillStyle = '#6b7280';
   ctx.font = '24px "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillText('养老金测算 · 寿命视角', 80, 176);
 
-  ctx.fillStyle = '#c8452f';
+  ctx.fillStyle = '#b23a2e';
   ctx.fillRect(80, 230, 120, 6);
 
-  ctx.fillStyle = '#1c1b18';
-  ctx.font = 'bold 64px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = '#1b2430';
+  ctx.font = 'bold 64px "FangSong", "STFangsong", "Songti SC", serif';
   ctx.fillText(model.headline, 80, 360);
 
   let y = 500;
   for (const row of model.rows) {
-    ctx.fillStyle = '#78716c';
+    ctx.fillStyle = '#6b7280';
     ctx.font = '28px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillText(row.label, 80, y);
-    ctx.fillStyle = '#1c1b18';
-    ctx.font = 'bold 56px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = '#1b2430';
+    ctx.font = 'bold 56px "FangSong", "STFangsong", "Songti SC", serif';
     ctx.fillText(row.value, 80, y + 70);
     y += 190;
   }
@@ -72,14 +72,14 @@ export async function renderCardToDataUrl(model: CardModel): Promise<string> {
   });
   ctx.drawImage(image, 780, 1110, 220, 220);
 
-  ctx.fillStyle = '#78716c';
+  ctx.fillStyle = '#6b7280';
   ctx.font = '22px "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillText('扫码打开', 780, 1080);
-  ctx.fillStyle = '#1c1b18';
+  ctx.fillStyle = '#1b2430';
   ctx.font = 'bold 26px "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillText('同一测算方案', 780, 1110);
 
-  ctx.fillStyle = '#a8a29e';
+  ctx.fillStyle = '#8a94a3';
   ctx.font = '20px "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillText(model.disclaimer, 80, 1380);
 
@@ -112,14 +112,14 @@ export function ShareCard({ result, siteUrl }: { result: CalcResult; siteUrl: st
   return (
     <div className="w-full">
       {loading && (
-        <div className="flex h-64 items-center justify-center rounded-2xl border border-dashed border-stone-200 bg-white text-sm text-stone-400">
+        <div className="flex h-64 items-center justify-center rounded-md border border-dashed border-stone-300 bg-white text-sm text-stone-400">
           正在生成…
         </div>
       )}
       {error && (
-        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           <p>{error}</p>
-          <button type="button" onClick={generate} className="mt-2 rounded-lg border border-amber-300 px-3 py-1.5 text-xs">
+          <button type="button" onClick={generate} className="mt-2 rounded-sm border border-amber-300 px-3 py-1.5 text-xs">
             重试
           </button>
         </div>
@@ -129,7 +129,7 @@ export function ShareCard({ result, siteUrl }: { result: CalcResult; siteUrl: st
           <img
             src={dataUrl}
             alt="养老金测算卡片"
-            className="mx-auto max-h-[58vh] w-auto max-w-full rounded-xl border border-stone-200 object-contain"
+            className="mx-auto max-h-[58vh] w-auto max-w-full rounded-xl border border-stone-300 object-contain"
           />
           <a
             href={dataUrl}
