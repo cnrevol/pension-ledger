@@ -24,6 +24,8 @@ describe('accumulateContributions', () => {
     expect(r.accountContribTotal).toBeCloseTo(130550.4, 0);
     expect(r.pooledContribTotal).toBeCloseTo(195825.6, 0);
     expect(r.personalCashTotal).toBeCloseTo(326376, 0);
+    expect(r.pastPersonalCash).toBeCloseTo(326376, 0);
+    expect(r.futurePersonalCash).toBe(0);
     expect(r.totalContribTotal).toBeCloseTo(326376, 0);
     expect(r.accountAtRetirement).toBeCloseTo(130550.4, 0);
   });

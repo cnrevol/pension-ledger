@@ -60,13 +60,14 @@ export function accumulateContributions(input: ContributionInput): ContributionR
 
   let accountContribTotal = 0;
   let pooledContribTotal = 0;
-  let personalCashTotal = 0;
+  let pastPersonalCash = 0;
+  let futurePersonalCash = 0;
 
   for (let k = 0; k < pastMonths; k += 1) {
     const base = (region.avgWage / Math.pow(1 + g, k / 12)) * input.pastRatio;
     accountContribTotal += base * region.rates.account;
     pooledContribTotal += base * pooledRate;
-    personalCashTotal += base * personalRate;
+    pastPersonalCash += base * personalRate;
   }
 
   let accountAtRetirement = input.accountBalance;
@@ -77,7 +78,7 @@ export function accumulateContributions(input: ContributionInput): ContributionR
     accountAtRetirement += base * region.rates.account;
     accountContribTotal += base * region.rates.account;
     pooledContribTotal += base * pooledRate;
-    personalCashTotal += base * personalRate;
+    futurePersonalCash += base * personalRate;
   }
 
   const totalMonths = pastMonths + futureMonths;
@@ -94,7 +95,9 @@ export function accumulateContributions(input: ContributionInput): ContributionR
     accountAtRetirement,
     accountContribTotal,
     pooledContribTotal,
-    personalCashTotal,
+    personalCashTotal: pastPersonalCash + futurePersonalCash,
+    pastPersonalCash,
+    futurePersonalCash,
     totalContribTotal: accountContribTotal + pooledContribTotal,
   };
 }

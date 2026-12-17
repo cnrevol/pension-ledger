@@ -51,6 +51,13 @@ describe('InputPanel', () => {
     });
   });
 
+  it('shows the current contribution base and the 100% base', () => {
+    render(<InputPanel value={DEFAULT_INPUT} onChange={vi.fn()} regions={REGIONS} />);
+    const base = screen.getByText(/当前缴费基数/);
+    expect(base).toHaveTextContent('4,533');
+    expect(base).toHaveTextContent('7,555');
+  });
+
   it('reveals advanced assumptions on demand', async () => {
     render(<InputPanel value={DEFAULT_INPUT} onChange={vi.fn()} regions={REGIONS} />);
     expect(screen.queryByLabelText('计发基数年增长')).not.toBeInTheDocument();

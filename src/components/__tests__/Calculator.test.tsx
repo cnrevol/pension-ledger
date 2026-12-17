@@ -28,4 +28,18 @@ describe('Calculator', () => {
     render(<Calculator />);
     expect(screen.getByTestId('monthly-total')).toBeInTheDocument();
   });
+
+  it('opens the share card dialog', async () => {
+    render(<Calculator />);
+    await userEvent.click(screen.getByRole('button', { name: /生成.*卡片/ }));
+    expect(screen.getByRole('dialog', { name: '测算卡片' })).toBeInTheDocument();
+  });
+
+  it('recomputes the monthly payment when identity changes', async () => {
+    render(<Calculator />);
+    const input = screen.getByLabelText(/当前月缴/) as HTMLInputElement;
+    const before = input.value;
+    await userEvent.click(screen.getByRole('button', { name: '企业职工' }));
+    expect((screen.getByLabelText(/当前月缴/) as HTMLInputElement).value).not.toBe(before);
+  });
 });

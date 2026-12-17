@@ -8,32 +8,54 @@ import { COPY } from '../data/copy';
   title="养老账本 · 算清你的养老金"
   description="输入缴费年限、账户余额和预期寿命，算清退休后每月领多少、累计领多少、多少岁把缴的钱领回来。"
 >
-  <main class="mx-auto max-w-5xl px-4 py-8">
-    <header class="mb-6">
-      <p class="text-sm tracking-widest text-stone-500">养老账本</p>
-      <h1 class="mt-2 font-serif text-3xl text-stone-900 md:text-4xl">你的养老金，能领多少？</h1>
-      <p class="mt-3 max-w-2xl text-sm leading-6 text-stone-600">
-        算清月领、累计领取、缴费回收年龄，以及"多活一年值多少钱"。所有参数实时测算，结果仅供参考。
-      </p>
-    </header>
+  <header class="mx-auto flex max-w-6xl items-center justify-between px-4 py-5">
+    <a href="./" class="flex items-center gap-3">
+      <span class="grid h-9 w-9 place-items-center rounded-lg bg-[var(--color-vermilion)] font-serif text-lg text-white">养</span>
+      <span class="font-serif text-lg tracking-wide text-stone-900">养老账本</span>
+    </a>
+    <nav class="flex items-center gap-5 text-sm text-stone-500">
+      <a href="method/" class="transition-colors hover:text-stone-900">测算方法</a>
+      <span class="hidden rounded-full border border-stone-300 px-3 py-1 text-xs tracking-wider text-stone-400 sm:inline">
+        2026 数据
+      </span>
+    </nav>
+  </header>
+
+  <main class="ledger-bg mx-auto max-w-6xl px-4 pb-16">
+    <section class="flex flex-wrap items-end justify-between gap-3 pb-5 pt-3">
+      <div>
+        <p class="text-xs tracking-[0.3em] text-stone-400">PENSION LEDGER · 2026</p>
+        <h1 class="mt-2 font-serif text-2xl text-stone-900 md:text-3xl">
+          你的养老金，到底能领多少？
+        </h1>
+        <p class="mt-1 text-sm text-stone-500">调整左侧参数，右侧月领和图表实时变化。</p>
+      </div>
+      <div class="hidden md:block"><div class="stamp-sm">2026</div></div>
+    </section>
 
     <Calculator client:only="react" />
 
-    <section class="mt-10">
-      <h2 class="font-serif text-xl text-stone-900">常见问题</h2>
-      <dl class="mt-4 space-y-4">
+    <section class="mt-12">
+      <div class="flex items-end justify-between">
+        <h2 class="font-serif text-2xl text-stone-900">常见问题</h2>
+        <span class="text-xs tracking-[0.2em] text-stone-400">FAQ</span>
+      </div>
+      <dl class="mt-5 grid gap-4 md:grid-cols-3">
         {COPY.faq.map((item) => (
-          <div class="rounded-xl border border-stone-200 bg-white/60 p-4">
-            <dt class="text-sm font-medium text-stone-800">{item.q}</dt>
-            <dd class="mt-1 text-sm leading-6 text-stone-600">{item.a}</dd>
+          <div class="rounded-2xl border border-stone-200 bg-white/70 p-5">
+            <dt class="text-sm font-medium leading-6 text-stone-800">{item.q}</dt>
+            <dd class="mt-2 text-sm leading-6 text-stone-600">{item.a}</dd>
           </div>
         ))}
       </dl>
     </section>
 
-    <footer class="mt-10 border-t border-stone-200 pt-5 text-xs leading-5 text-stone-400">
+    <footer class="mt-12 border-t border-stone-200 pt-6 text-xs leading-5 text-stone-400">
       <p>免责声明：{COPY.disclaimer}</p>
-      <p class="mt-2">数据版本：辽宁/上海/浙江 2026；浙江为推算值。详见 <a class="underline" href="method/">测算方法</a>。</p>
+      <p class="mt-2">
+        数据版本：辽宁 / 上海 / 浙江 2026；浙江为推算值。详见
+        <a class="underline underline-offset-4" href="method/">测算方法与数据来源</a>。
+      </p>
     </footer>
   </main>
 </BaseLayout>

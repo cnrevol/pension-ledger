@@ -22,8 +22,8 @@ describe('ResultPanel', () => {
     const result = calculate(base, REGIONS);
     render(<ResultPanel result={result} onShare={vi.fn()} />);
     expect(screen.getByText('2,752')).toBeInTheDocument();
-    expect(screen.getByText(/1,813/)).toBeInTheDocument();
-    expect(screen.getByText(/939/)).toBeInTheDocument();
+    expect(screen.getByTestId('breakdown')).toHaveTextContent('1,813');
+    expect(screen.getByTestId('breakdown')).toHaveTextContent('939');
     expect(screen.getByText(/缴费回收/)).toBeInTheDocument();
   });
 
@@ -65,5 +65,14 @@ describe('ResultPanel', () => {
     const result = calculate({ ...base, lifeExpectancy: 55 }, REGIONS);
     render(<ResultPanel result={result} onShare={vi.fn()} />);
     expect(screen.getByText(/领取期为 0/)).toBeInTheDocument();
+  });
+
+  it('shows the formula with the actual values', async () => {
+    render(<ResultPanel result={calculate(base, REGIONS)} onShare={vi.fn()} />);
+    await userEvent.click(screen.getByRole('button', { name: '查看计算公式' }));
+    const dialog = screen.getByRole('dialog', { name: '每月养老金计算公式' });
+    expect(dialog).toHaveTextContent('基础养老金');
+    expect(dialog).toHaveTextContent('1,813');
+    expect(dialog).toHaveTextContent('139');
   });
 });

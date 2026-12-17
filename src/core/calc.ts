@@ -1,3 +1,4 @@
+import { getAnnuityMonths } from './annuity';
 import { accumulateContributions } from './contribution';
 import { computePension } from './pension';
 import {
@@ -88,6 +89,7 @@ export function calculate(input: CalcInput, regions: Record<string, RegionPolicy
   const overridden = input.retirementAgeOverride !== undefined
     && Math.abs(input.retirementAgeOverride - legalAge) > 1e-9;
   const date = retirementDate(input.birth, retirementAge);
+  const currentAge = Math.max(0, monthsBetween(input.birth, input.today) / 12);
   const yearsToRetirement = Math.max(0, monthsBetween(input.today, date) / 12);
   const pensionBaseAtRetirement = region.pensionBase
     * Math.pow(1 + input.assumptions.baseGrowth, yearsToRetirement);
@@ -140,6 +142,9 @@ export function calculate(input: CalcInput, regions: Record<string, RegionPolicy
 
   return {
     region: { id: region.id, name: region.name, dataVersion: region.dataVersion },
+    identity: input.identity,
+    currentAge,
+    lifeExpectancy: input.lifeExpectancy,
     retirement: { age: retirementAge, date, legalAge, overridden },
     monthly: {
       basic: pension.basicMonthly,
@@ -151,6 +156,20 @@ export function calculate(input: CalcInput, regions: Record<string, RegionPolicy
       pooled: contributions.pooledContribTotal,
       total: contributions.totalContribTotal,
       personalCash: contributions.personalCashTotal,
+      pastPersonalCash: contributions.pastPersonalCash,
+      futurePersonalCash: contributions.futurePersonalCash,
+      accountAtRetirement: contributions.accountAtRetirement,
+    },
+    accountBalance: input.accountBalance,
+    formula: {
+      pensionBaseAtRetirement,
+      averageIndex: contributions.averageIndex,
+      contributionYears: fundedYears.total,
+      accountAtRetirement: contributions.accountAtRetirement,
+      annuityMonths: getAnnuityMonths(retirementAge),
+      basic: pension.basicMonthly,
+      account: pension.accountMonthly,
+      total: pension.totalMonthly,
     },
     cumulative: {
       toLife: pension.cumulativeToLife,

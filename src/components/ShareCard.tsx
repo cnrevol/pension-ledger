@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import type { CalcResult } from '../core/types';
 import { track } from '../lib/analytics';
@@ -74,10 +74,10 @@ export async function renderCardToDataUrl(model: CardModel): Promise<string> {
 
   ctx.fillStyle = '#78716c';
   ctx.font = '22px "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText('扫码算一算你的', 780, 1080);
+  ctx.fillText('扫码打开', 780, 1080);
   ctx.fillStyle = '#1c1b18';
   ctx.font = 'bold 26px "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText('养老金', 780, 1110);
+  ctx.fillText('同一测算方案', 780, 1110);
 
   ctx.fillStyle = '#a8a29e';
   ctx.font = '20px "PingFang SC", "Microsoft YaHei", sans-serif';
@@ -89,33 +89,53 @@ export async function renderCardToDataUrl(model: CardModel): Promise<string> {
 export function ShareCard({ result, siteUrl }: { result: CalcResult; siteUrl: string }) {
   const [dataUrl, setDataUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   async function generate() {
     setError(null);
+    setLoading(true);
     try {
       setDataUrl(await renderCardToDataUrl(buildCardModel(result, siteUrl)));
     } catch {
       setError('生成失败，请重试。');
+    } finally {
+      setLoading(false);
     }
   }
 
+  useEffect(() => {
+    void generate();
+    // Generate once when the card is opened.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-4">
-      <div className="flex items-center justify-between">
-        <h3 className="font-serif text-lg">测算卡片</h3>
-        <button type="button" onClick={generate} className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm">
-          生成卡片
-        </button>
-      </div>
-      {error && <p className="mt-2 text-sm text-red-600" role="alert">{error}</p>}
-      {dataUrl && (
-        <div className="mt-3 space-y-3">
-          <img src={dataUrl} alt="养老金测算卡片" className="w-full rounded-lg border border-stone-200" />
+    <div className="w-full">
+      {loading && (
+        <div className="flex h-64 items-center justify-center rounded-2xl border border-dashed border-stone-200 bg-white text-sm text-stone-400">
+          正在生成…
+        </div>
+      )}
+      {error && (
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          <p>{error}</p>
+          <button type="button" onClick={generate} className="mt-2 rounded-lg border border-amber-300 px-3 py-1.5 text-xs">
+            重试
+          </button>
+        </div>
+      )}
+      {dataUrl && !loading && (
+        <div className="space-y-3">
+          <img
+            src={dataUrl}
+            alt="养老金测算卡片"
+            className="mx-auto max-h-[58vh] w-auto max-w-full rounded-xl border border-stone-200 object-contain"
+          />
           <a
             href={dataUrl}
             download="pension-card.png"
             onClick={() => track('share_download')}
-            className="block rounded-lg bg-[var(--color-vermilion)] px-4 py-2 text-center text-sm text-white"
+            className="block rounded-xl bg-[var(--color-vermilion)] px-4 py-2.5 text-center text-sm text-white"
           >
             保存图片
           </a>

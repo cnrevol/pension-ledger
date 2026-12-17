@@ -11,6 +11,8 @@ const contrib60 = {
   accountContribTotal: 130550.4,
   pooledContribTotal: 195825.6,
   personalCashTotal: 326376,
+  pastPersonalCash: 326376,
+  futurePersonalCash: 0,
   totalContribTotal: 326376,
 };
 

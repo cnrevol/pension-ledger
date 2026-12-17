@@ -21,10 +21,17 @@ const base = {
 describe('calculate', () => {
   it('runs the static fixture end to end', () => {
     const r = calculate(base, REGIONS);
+    expect(r.currentAge).toBeCloseTo(60, 6);
+    expect(r.lifeExpectancy).toBe(80);
     expect(r.retirement.age).toBeCloseTo(60 + 4 / 12, 6);
     expect(r.monthly.total).toBeCloseTo(2752.4, 1);
     expect(r.qualification.meets).toBe(true);
     expect(r.fundedYears.total).toBe(30);
+    expect(r.formula.annuityMonths).toBe(139);
+    expect(r.formula.basic).toBeCloseTo(1813.2, 1);
+    expect(r.formula.account).toBeCloseTo(939.2, 1);
+    expect(r.formula.total).toBeCloseTo(2752.4, 1);
+    expect(r.contributions.accountAtRetirement).toBeCloseTo(130550.4, 0);
   });
 
   it('honours and clamps a retirement age override', () => {

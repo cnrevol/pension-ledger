@@ -2,11 +2,13 @@ import { useState } from 'react';
 import type { CalcInput, RegionId, RegionPolicy } from '../core/types';
 import { retirementAgeBounds } from '../core/retirement';
 import { getRegion } from '../data/regions';
+import { formatCurrency } from '../lib/format';
 
 interface Props {
   value: CalcInput;
   onChange: (patch: Partial<CalcInput>) => void;
   regions: Record<'ln' | 'sh' | 'zj', RegionPolicy>;
+  bare?: boolean;
 }
 
 const REGION_OPTIONS: Array<{ id: RegionId; name: string }> = [
@@ -20,7 +22,7 @@ function ratioLabel(ratio: number): string {
   return `${Math.round(ratio * 100)}%`;
 }
 
-export function InputPanel({ value, onChange, regions }: Props) {
+export function InputPanel({ value, onChange, regions, bare = false }: Props) {
   const [advanced, setAdvanced] = useState(false);
   const region = value.regionId === 'custom'
     ? getRegion('custom', value.customBases ?? { pensionBase: 7000, base60: 4200 })
@@ -55,10 +57,11 @@ export function InputPanel({ value, onChange, regions }: Props) {
   }
 
   return (
-    <section className="rounded-2xl border border-stone-200 bg-white/70 p-5">
-      <h2 className="mb-4 font-serif text-lg text-stone-900">测算参数</h2>
+    <section data-testid="input-panel" className={bare ? '' : 'rounded-2xl border border-stone-200 bg-white/70 p-5'}>
+      {!bare && <h2 className="mb-4 font-serif text-lg text-stone-900">测算参数</h2>}
 
       <div className="space-y-4 text-sm">
+        <h3 className="text-xs font-medium tracking-[0.18em] text-stone-400">基本信息</h3>
         <div>
           <label htmlFor="region" className="mb-1 block text-stone-500">参保地</label>
           <select
@@ -159,6 +162,9 @@ export function InputPanel({ value, onChange, regions }: Props) {
           </div>
         </div>
 
+        <div className="border-t border-stone-100 pt-4">
+          <h3 className="mb-3 text-xs font-medium tracking-[0.18em] text-stone-400">缴费情况</h3>
+        </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label htmlFor="paidYears" className="mb-1 block text-stone-500">已缴年限</label>
@@ -229,6 +235,14 @@ export function InputPanel({ value, onChange, regions }: Props) {
             onChange={(e) => onChange({ monthlyPayment: Number(e.target.value) })}
             className="w-full rounded-lg border border-stone-300 px-3 py-2"
           />
+          <p className="mt-1 text-xs leading-4 text-stone-400">
+            当前缴费基数 {formatCurrency(currentBase)} 元/月 · 当地 100% 基数 {formatCurrency(region.avgWage)} 元/月
+          </p>
+          <p className="text-xs leading-4 text-stone-400">
+            {value.identity === 'flexible'
+              ? '个人缴 20%：8% 入个人账户，12% 入统筹'
+              : '个人缴 8% 入个人账户；单位缴 16% 入统筹'}
+          </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
@@ -260,6 +274,9 @@ export function InputPanel({ value, onChange, regions }: Props) {
           </div>
         </div>
 
+        <div className="border-t border-stone-100 pt-4">
+          <h3 className="mb-3 text-xs font-medium tracking-[0.18em] text-stone-400">退休与寿命</h3>
+        </div>
         <div>
           <label htmlFor="retirementAge" className="mb-1 block text-stone-500">
             退休年龄（留空按政策推算 {bounds.legal.toFixed(1)} 岁）

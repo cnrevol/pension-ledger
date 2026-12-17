@@ -12,8 +12,56 @@ html {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
   margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+::selection {
+  background: rgba(200, 69, 47, 0.16);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-vermilion);
+  outline-offset: 2px;
+}
+
+.ledger-bg {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 39px,
+    rgba(28, 27, 24, 0.035) 39px,
+    rgba(28, 27, 24, 0.035) 40px
+  );
+}
+
+.stamp-sm {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  transform: rotate(-6deg);
+  border: 1.5px solid var(--color-vermilion);
+  border-radius: 8px;
+  color: var(--color-vermilion);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

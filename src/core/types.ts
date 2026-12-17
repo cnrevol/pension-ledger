@@ -58,6 +58,8 @@ export interface ContributionResult {
   accountContribTotal: number;
   pooledContribTotal: number;
   personalCashTotal: number;
+  pastPersonalCash: number;
+  futurePersonalCash: number;
   totalContribTotal: number;
 }
 
@@ -77,9 +79,31 @@ export interface PensionResult {
 
 export interface CalcResult {
   region: { id: RegionId; name: string; dataVersion: string };
+  identity: Identity;
+  currentAge: number;
+  lifeExpectancy: number;
   retirement: { age: number; date: string; legalAge: number; overridden: boolean };
   monthly: { basic: number; account: number; total: number };
-  contributions: { account: number; pooled: number; total: number; personalCash: number };
+  contributions: {
+    account: number;
+    pooled: number;
+    total: number;
+    personalCash: number;
+    pastPersonalCash: number;
+    futurePersonalCash: number;
+    accountAtRetirement: number;
+  };
+  accountBalance: number;
+  formula: {
+    pensionBaseAtRetirement: number;
+    averageIndex: number;
+    contributionYears: number;
+    accountAtRetirement: number;
+    annuityMonths: number;
+    basic: number;
+    account: number;
+    total: number;
+  };
   cumulative: { toLife: number; monthlyAtLife: number; valuePerExtraYear: number };
   breakEven: { accountExhaustAge: number; pooledAge: number | null; totalAge: number | null };
   inheritance: { atLife: number; note: string };

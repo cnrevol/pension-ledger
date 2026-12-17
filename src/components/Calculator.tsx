@@ -15,7 +15,21 @@ import { ShareCard } from './ShareCard';
 const STORAGE_KEY = 'pension-ledger:input';
 const CUSTOM_FALLBACK = { pensionBase: 7000, base60: 4200 };
 
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState(true);
+  useEffect(() => {
+    const query = window.matchMedia?.('(min-width: 768px)');
+    if (!query) return;
+    const update = () => setIsDesktop(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return isDesktop;
+}
+
 export function Calculator() {
+  const isDesktop = useIsDesktop();
   const [input, setInput] = useState<CalcInput>(DEFAULT_INPUT);
   const [hydrated, setHydrated] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -69,7 +83,7 @@ export function Calculator() {
   function handleChange(patch: Partial<CalcInput>) {
     setInput((prev) => {
       const next = { ...prev, ...patch };
-      if ('regionId' in patch) delete next.monthlyPayment;
+      if ('regionId' in patch || 'identity' in patch) delete next.monthlyPayment;
       if ('ratio' in patch && !('futureRatio' in patch) && typeof patch.ratio === 'number') {
         next.futureRatio = patch.ratio;
       }
@@ -94,21 +108,75 @@ export function Calculator() {
           链接参数无法识别，已使用默认值。
         </p>
       )}
-      <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <InputPanel value={input} onChange={handleChange} regions={REGIONS} />
-        <div className="space-y-5">
+
+      <div className="grid gap-5 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
+        <div className="lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto lg:pr-1">
+          {isDesktop ? (
+            <InputPanel value={input} onChange={handleChange} regions={REGIONS} />
+          ) : (
+            <details className="rounded-2xl border border-stone-200 bg-white/80 p-4">
+              <summary className="cursor-pointer text-sm font-medium text-stone-700">调整测算参数</summary>
+              <div className="mt-4">
+                <InputPanel value={input} onChange={handleChange} regions={REGIONS} bare />
+              </div>
+            </details>
+          )}
+        </div>
+
+        <div className="space-y-3">
           <ResultPanel
             result={result}
             onShare={() => {
               setShareOpen(true);
               track('share_open');
             }}
-          />
-          {!impossible && <PayoutChart result={result} />}
-          {!impossible && shareOpen && <ShareCard result={result} siteUrl={siteUrl} />}
-          <CTA />
+          >
+            {!impossible && <PayoutChart result={result} />}
+          </ResultPanel>
         </div>
       </div>
+
+      <div className="mt-4">
+        <CTA />
+      </div>
+
+      {!impossible && shareOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="测算卡片"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4 backdrop-blur-sm"
+          onClick={() => setShareOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-4xl rounded-3xl bg-[var(--color-paper)] p-4 shadow-2xl md:p-5"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              aria-label="关闭"
+              onClick={() => setShareOpen(false)}
+              className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-xl leading-none text-stone-500 shadow-sm transition-colors hover:text-stone-900"
+            >
+              ×
+            </button>
+            <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_250px] md:items-center md:gap-6">
+              <div className="flex items-center justify-center rounded-2xl bg-white p-3">
+                <ShareCard result={result} siteUrl={siteUrl} />
+              </div>
+              <div className="px-1 md:pr-2">
+                <h3 className="font-serif text-xl text-stone-900">测算卡片</h3>
+                <p className="mt-2 text-sm leading-6 text-stone-600">
+                  保存图片，发给家人或朋友。卡片上的二维码指向当前参数下的测算页，扫码即可看到同一套方案。
+                </p>
+                <p className="mt-3 text-xs leading-5 text-stone-400">
+                  数据版本 {result.region.dataVersion} · 测算结果仅供参考
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
