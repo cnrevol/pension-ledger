@@ -11,6 +11,7 @@ import { InputPanel } from './InputPanel';
 import { PayoutChart } from './PayoutChart';
 import { ResultPanel } from './ResultPanel';
 import { ShareCard } from './ShareCard';
+import { TierCompare } from './TierCompare';
 
 const STORAGE_KEY = 'pension-ledger:input';
 const CUSTOM_FALLBACK = { pensionBase: 7000, base60: 4200 };
@@ -57,6 +58,15 @@ export function Calculator() {
     if (!hydrated) return;
     track('calc_complete');
   }, [hydrated]);
+
+  useEffect(() => {
+    if (!shareOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShareOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [shareOpen]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -123,7 +133,7 @@ export function Calculator() {
           )}
         </div>
 
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           <ResultPanel
             result={result}
             onShare={() => {
@@ -132,6 +142,9 @@ export function Calculator() {
             }}
           >
             {!impossible && <PayoutChart result={result} />}
+            {!impossible && (
+              <TierCompare input={input} region={region} regionMap={regionMap} />
+            )}
           </ResultPanel>
         </div>
       </div>
@@ -149,14 +162,14 @@ export function Calculator() {
           onClick={() => setShareOpen(false)}
         >
           <div
-            className="relative w-full max-w-4xl rounded-lg bg-white p-4 shadow-2xl md:p-5"
+            className="relative w-full max-w-4xl overscroll-contain rounded-lg bg-white p-4 shadow-2xl md:p-5"
             onClick={(event) => event.stopPropagation()}
           >
             <button
               type="button"
               aria-label="关闭"
               onClick={() => setShareOpen(false)}
-              className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-xl leading-none text-stone-500 shadow-sm transition-colors hover:text-stone-900"
+              className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-xl leading-none text-stone-500 shadow-sm transition-colors hover:text-stone-900"
             >
               ×
             </button>
@@ -169,7 +182,7 @@ export function Calculator() {
                 <p className="mt-2 text-sm leading-6 text-stone-600">
                   保存图片，发给家人或朋友。卡片上的二维码指向当前参数下的测算页，扫码即可看到同一套方案。
                 </p>
-                <p className="mt-3 text-xs leading-5 text-stone-400">
+                <p className="mt-3 text-xs leading-5 text-stone-500">
                   数据版本 {result.region.dataVersion} · 测算结果仅供参考
                 </p>
               </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { CalcResult } from '../core/types';
 import { formatAge, formatCurrency, formatWan } from '../lib/format';
@@ -14,7 +14,7 @@ const WARNING = 'rounded-sm border border-[#d9b8b2] bg-[#fbf3f1] text-[#7a2e26]'
 function Figure({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-white px-3 py-3">
-      <dt className="text-xs text-stone-400">{label}</dt>
+      <dt className="text-xs text-stone-500">{label}</dt>
       <dd className="mt-1 font-serif text-lg tabular-nums text-stone-900">{value}</dd>
     </div>
   );
@@ -22,13 +22,22 @@ function Figure({ label, value }: { label: string; value: string }) {
 
 export function ResultPanel({ result, onShare, children }: Props) {
   const [formulaOpen, setFormulaOpen] = useState(false);
+
+  useEffect(() => {
+    if (!formulaOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setFormulaOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [formulaOpen]);
   const flexible = result.breakEven.pooledAge !== null;
   const identityLabel = result.identity === 'flexible' ? '灵活就业' : '企业职工';
   const f = result.formula;
 
   if (result.qualification.impossible) {
     return (
-      <section data-testid="result-panel" className="space-y-4">
+      <section data-testid="result-panel" className="min-w-0 space-y-4">
         <div role="status" className={`${WARNING} p-5 text-sm leading-6`}>
           <p className="font-medium">
             按现行政策，到 70 岁仍无法满足最低缴费年限，无法按月领取养老金。
@@ -38,13 +47,13 @@ export function ResultPanel({ result, onShare, children }: Props) {
             低于当年的最低缴费年限。建议咨询参保地社保经办机构，或延长缴费后重新测算。
           </p>
         </div>
-        <p className="text-xs text-stone-400">数据版本 {result.region.dataVersion}，测算结果仅供参考。</p>
+        <p className="text-xs text-stone-500">数据版本 {result.region.dataVersion}，测算结果仅供参考。</p>
       </section>
     );
   }
 
   return (
-    <section data-testid="result-panel" className="space-y-3">
+    <section data-testid="result-panel" className="min-w-0 space-y-3">
       {result.warnings.includes('ratio-clamped') && (
         <p role="alert" className={`${WARNING} p-3 text-sm`}>
           当前月缴超出当地基数上下限，已按边界测算。
@@ -79,13 +88,18 @@ export function ResultPanel({ result, onShare, children }: Props) {
                 type="button"
                 aria-label="查看计算公式"
                 onClick={() => setFormulaOpen(true)}
-                className="grid h-5 w-5 place-items-center rounded-sm border border-stone-300 text-xs text-stone-500 transition-colors hover:border-stone-500 hover:text-stone-900"
+                className="grid h-7 w-7 place-items-center rounded-sm border border-stone-300 text-xs text-stone-500 transition-colors hover:border-stone-500 hover:text-stone-900"
               >
                 ?
               </button>
             </div>
             <div className="mt-1 flex items-baseline gap-2">
-              <span data-testid="monthly-total" className="font-serif text-5xl tabular-nums tracking-tight text-stone-900 md:text-6xl">
+              <span
+                key={result.monthly.total}
+                data-testid="monthly-total"
+                aria-live="polite"
+                className="value-in font-serif text-5xl tabular-nums tracking-tight text-stone-900 md:text-6xl"
+              >
                 {formatCurrency(result.monthly.total)}
               </span>
               <span className="text-sm text-stone-500">元/月</span>
@@ -93,15 +107,15 @@ export function ResultPanel({ result, onShare, children }: Props) {
           </div>
           <dl className="grid grid-cols-3 gap-x-5 gap-y-1 text-xs">
             <div>
-              <dt className="text-stone-400">参保地</dt>
+              <dt className="text-stone-500">参保地</dt>
               <dd className="mt-0.5 text-stone-800">{result.region.name}</dd>
             </div>
             <div>
-              <dt className="text-stone-400">身份</dt>
+              <dt className="text-stone-500">身份</dt>
               <dd className="mt-0.5 text-stone-800">{identityLabel}</dd>
             </div>
             <div>
-              <dt className="text-stone-400">退休</dt>
+              <dt className="text-stone-500">退休</dt>
               <dd className="mt-0.5 text-stone-800">{formatAge(result.retirement.age)}</dd>
             </div>
           </dl>
@@ -112,7 +126,7 @@ export function ResultPanel({ result, onShare, children }: Props) {
             活到 {Math.round(result.lifeExpectancy)} 岁，累计领取{' '}
             <span className="font-serif text-base text-stone-900">{formatWan(result.cumulative.toLife)}</span>。
           </p>
-          <p data-testid="breakdown" className="mt-1 text-xs text-stone-400">
+          <p data-testid="breakdown" className="mt-1 text-xs text-stone-500">
             基础 {formatCurrency(result.monthly.basic)} + 个人账户 {formatCurrency(result.monthly.account)}；
             {result.retirement.date} 起领；数据版本 {result.region.dataVersion}。
           </p>
@@ -121,22 +135,22 @@ export function ResultPanel({ result, onShare, children }: Props) {
         <dl className="grid grid-cols-2 gap-px border-t border-stone-200 bg-stone-200 text-xs sm:grid-cols-4">
           {flexible && result.breakEven.pooledAge !== null && (
             <div className="bg-white px-4 py-3">
-              <dt className="text-stone-400">统筹回收</dt>
+              <dt className="text-stone-500">统筹回收</dt>
               <dd className="mt-0.5 text-sm text-stone-800">{formatAge(result.breakEven.pooledAge)}</dd>
             </div>
           )}
           {flexible && result.breakEven.totalAge !== null && (
             <div className="bg-white px-4 py-3">
-              <dt className="text-stone-400">全部缴费回收</dt>
+              <dt className="text-stone-500">全部缴费回收</dt>
               <dd className="mt-0.5 text-sm text-stone-800">{formatAge(result.breakEven.totalAge)}</dd>
             </div>
           )}
           <div className="bg-white px-4 py-3">
-            <dt className="text-stone-400">账户领完</dt>
+            <dt className="text-stone-500">账户领完</dt>
             <dd className="mt-0.5 text-sm text-stone-800">{formatAge(result.breakEven.accountExhaustAge)}</dd>
           </div>
           <div className="bg-white px-4 py-3">
-            <dt className="text-stone-400">多活一年</dt>
+            <dt className="text-stone-500">多活一年</dt>
             <dd className="mt-0.5 text-sm text-stone-800">+{formatCurrency(result.cumulative.valuePerExtraYear)}</dd>
           </div>
         </dl>
@@ -186,7 +200,7 @@ export function ResultPanel({ result, onShare, children }: Props) {
             <dd className="tabular-nums">{formatCurrency(result.contributions.total)}</dd>
           </div>
         </dl>
-        <p className="mt-3 text-xs leading-5 text-stone-400">{result.inheritance.note}</p>
+        <p className="mt-3 text-xs leading-5 text-stone-500">{result.inheritance.note}</p>
       </details>
 
       <button
@@ -206,7 +220,7 @@ export function ResultPanel({ result, onShare, children }: Props) {
           onClick={() => setFormulaOpen(false)}
         >
           <div
-            className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-lg bg-white p-5"
+            className="max-h-[85vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-lg bg-white p-5"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b border-stone-200 pb-3">
@@ -270,7 +284,7 @@ export function ResultPanel({ result, onShare, children }: Props) {
                 </p>
               </section>
 
-              <p className="text-xs leading-5 text-stone-400">
+              <p className="text-xs leading-5 text-stone-500">
                 计发基数已按年增长折算到退休当年；个人账户余额已按记账利率累计。增长率、记账利率和养老金年调整可在“高级假设”里修改。
               </p>
             </div>

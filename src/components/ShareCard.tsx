@@ -346,7 +346,7 @@ export function ShareCard({ result, siteUrl }: { result: CalcResult; siteUrl: st
   return (
     <div className="w-full">
       {loading && (
-        <div className="flex h-64 items-center justify-center rounded-md border border-dashed border-stone-300 bg-white text-sm text-stone-400">
+        <div className="flex h-64 items-center justify-center rounded-md border border-dashed border-stone-300 bg-white text-sm text-stone-500">
           正在生成…
         </div>
       )}
@@ -363,6 +363,8 @@ export function ShareCard({ result, siteUrl }: { result: CalcResult; siteUrl: st
           <img
             src={dataUrl}
             alt="养老金测算卡片"
+            width={1080}
+            height={1440}
             className="mx-auto max-h-[58vh] w-auto max-w-full rounded-xl border border-stone-300 object-contain"
           />
           <a

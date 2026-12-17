@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Calculator } from '../Calculator';
@@ -13,7 +13,8 @@ describe('Calculator', () => {
   it('changes the headline when the tier changes', async () => {
     render(<Calculator />);
     const before = screen.getByTestId('monthly-total').textContent;
-    await userEvent.click(screen.getByRole('button', { name: '300%' }));
+    const tierGroup = screen.getByRole('group', { name: '缴费档次' });
+    await userEvent.click(within(tierGroup).getByRole('button', { name: '300%' }));
     expect(screen.getByTestId('monthly-total').textContent).not.toBe(before);
   });
 

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from "react";
+import { useElementWidth } from '../lib/useElementWidth';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { CalcResult } from '../core/types';
 import { formatAge, formatCurrency, formatWan } from '../lib/format';
@@ -134,24 +135,6 @@ export function buildChartData(result: CalcResult) {
   }
 
   return { startAge, endAge, retirement, contribution, payout, monthly };
-}
-
-function useElementWidth() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(760);
-
-  useEffect(() => {
-    const element = ref.current;
-    if (!element || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver((entries) => {
-      const next = entries[0]?.contentRect.width;
-      if (next && next > 0) setWidth(next);
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  return { ref, width };
 }
 
 export function PayoutChart({ result }: { result: CalcResult }) {
@@ -385,10 +368,10 @@ export function PayoutChart({ result }: { result: CalcResult }) {
         )}
       </svg>
 
-      <p className="mt-1 text-xs text-stone-400">
+      <p className="mt-1 text-xs text-stone-500">
         {compact ? '轻触图表查看任意年龄的累计领取、累计缴费与月养老金。' : '悬停查看任意年龄的累计领取、累计缴费与月养老金。'}
       </p>
-      <p className="mt-1 text-xs text-stone-400">
+      <p className="mt-1 text-xs text-stone-500">
         下半部分的月养老金按“高级假设”里的养老金年调整逐年增长（当前{' '}
         {(result.meta.assumptions.pensionAdjust * 100).toFixed(1)}%），不是记账利率或计发基数增长率。
       </p>
@@ -396,7 +379,7 @@ export function PayoutChart({ result }: { result: CalcResult }) {
       <details className="mt-3 rounded-xl border border-stone-300 bg-white p-3">
         <summary className="cursor-pointer text-xs text-stone-500">查看数据表</summary>
         <table className="mt-2 w-full text-left text-xs tabular-nums">
-          <thead className="text-stone-400">
+          <thead className="text-stone-500">
             <tr>
               <th className="py-1 font-normal">年龄</th>
               <th className="py-1 font-normal">累计领取</th>

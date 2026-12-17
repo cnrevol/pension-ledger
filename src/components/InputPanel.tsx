@@ -61,7 +61,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
       {!bare && <h2 className="mb-4 font-serif text-lg text-stone-900">测算参数</h2>}
 
       <div className="space-y-4 text-sm">
-        <h3 className="text-xs font-medium text-stone-400">基本信息</h3>
+        <h3 className="text-xs font-medium text-stone-500">基本信息</h3>
         <div>
           <label htmlFor="region" className="mb-1 block text-stone-500">参保地</label>
           <select
@@ -163,7 +163,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
         </div>
 
         <div className="border-t border-stone-100 pt-4">
-          <h3 className="mb-3 text-xs font-medium text-stone-400">缴费情况</h3>
+          <h3 className="mb-3 text-xs font-medium text-stone-500">缴费情况</h3>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
@@ -216,7 +216,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
                 type="button"
                 aria-pressed={value.ratio === tier.ratio}
                 onClick={() => handleTier(tier.ratio)}
-                className={`rounded-full border px-3 py-1.5 ${value.ratio === tier.ratio ? 'border-[var(--color-vermilion)] bg-[var(--color-vermilion)] text-white' : 'border-stone-300'}`}
+                className={`rounded-full border px-3 py-2 ${value.ratio === tier.ratio ? 'border-[var(--color-vermilion)] bg-[var(--color-vermilion)] text-white' : 'border-stone-300'}`}
               >
                 {ratioLabel(tier.ratio)}
               </button>
@@ -235,10 +235,10 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
             onChange={(e) => onChange({ monthlyPayment: Number(e.target.value) })}
             className="w-full rounded-sm border border-stone-300 px-3 py-2"
           />
-          <p className="mt-1 text-xs leading-4 text-stone-400">
+          <p className="mt-1 text-xs leading-4 text-stone-500">
             当前缴费基数 {formatCurrency(currentBase)} 元/月 · 当地 100% 基数 {formatCurrency(region.avgWage)} 元/月
           </p>
-          <p className="text-xs leading-4 text-stone-400">
+          <p className="text-xs leading-4 text-stone-500">
             {value.identity === 'flexible'
               ? '个人缴 20%：8% 入个人账户，12% 入统筹'
               : '个人缴 8% 入个人账户；单位缴 16% 入统筹'}
@@ -275,7 +275,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
         </div>
 
         <div className="border-t border-stone-100 pt-4">
-          <h3 className="mb-3 text-xs font-medium text-stone-400">退休与寿命</h3>
+          <h3 className="mb-3 text-xs font-medium text-stone-500">退休与寿命</h3>
         </div>
         <div>
           <label htmlFor="retirementAge" className="mb-1 block text-stone-500">
@@ -317,7 +317,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
             onChange={(e) => onChange({ lifeExpectancy: Number(e.target.value) })}
             className="w-full"
           />
-          <p className="mt-1 text-xs text-stone-400">全国人均预期寿命约 79 岁；健康预期寿命约 69 岁。</p>
+          <p className="mt-1 text-xs text-stone-500">全国人均预期寿命约 79 岁；健康预期寿命约 69 岁。</p>
         </div>
 
         <button
