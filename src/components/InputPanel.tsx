@@ -15,7 +15,7 @@ const REGION_OPTIONS: Array<{ id: RegionId; name: string }> = [
   { id: 'ln', name: '辽宁' },
   { id: 'sh', name: '上海' },
   { id: 'zj', name: '浙江' },
-  { id: 'custom', name: '其他地区（手动输入）' },
+  { id: 'custom', name: '其他地区（手动）' },
 ];
 
 function ratioLabel(ratio: number): string {
@@ -23,7 +23,7 @@ function ratioLabel(ratio: number): string {
 }
 
 export function InputPanel({ value, onChange, regions, bare = false }: Props) {
-  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(true);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const region = value.regionId === 'custom'
     ? getRegion('custom', value.customBases ?? { pensionBase: 7000, base60: 4200 })
@@ -59,8 +59,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
 
   return (
     <section data-testid="input-panel" className={bare ? '' : 'rounded-md border border-stone-300 bg-white p-4'}>
-      {!bare && <h2 className="mb-1 font-serif text-lg text-stone-900">测算参数</h2>}
-      <p className="mb-3 text-xs text-stone-500">档案先设，核心计划随后；高级假设收在最下方。</p>
+      {!bare && <h2 className="mb-2 font-serif text-lg text-stone-900">测算参数</h2>}
 
       <div className="space-y-3 text-sm">
         <div className="border-b border-stone-200 pb-3">
@@ -136,18 +135,41 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
 
         <h3 className="text-xs font-medium text-stone-500">核心计划</h3>
 
-        <div>
-          <label htmlFor="region" className="mb-1 block text-stone-500">参保地</label>
-          <select
-            id="region"
-            value={value.regionId}
-            onChange={(e) => handleRegion(e.target.value as RegionId)}
-            className="w-full rounded-sm border border-stone-300 bg-white px-3 py-2"
-          >
-            {REGION_OPTIONS.map((option) => (
-              <option key={option.id} value={option.id}>{option.name}</option>
-            ))}
-          </select>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="region" className="mb-1 block text-stone-500">参保地</label>
+            <select
+              id="region"
+              value={value.regionId}
+              onChange={(e) => handleRegion(e.target.value as RegionId)}
+              className="w-full rounded-sm border border-stone-300 bg-white px-2 py-1.5 text-sm"
+            >
+              {REGION_OPTIONS.map((option) => (
+                <option key={option.id} value={option.id}>{option.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <span className="mb-1 block text-stone-500">参保身份</span>
+            <div role="group" aria-label="参保身份" className="grid grid-cols-2 gap-1">
+              <button
+                type="button"
+                aria-pressed={value.identity === 'flexible'}
+                onClick={() => onChange({ identity: 'flexible' })}
+                className={`rounded-sm border px-1.5 py-1.5 text-xs ${value.identity === 'flexible' ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-300'}`}
+              >
+                灵活就业
+              </button>
+              <button
+                type="button"
+                aria-pressed={value.identity === 'employee'}
+                onClick={() => onChange({ identity: 'employee' })}
+                className={`rounded-sm border px-1.5 py-1.5 text-xs ${value.identity === 'employee' ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-300'}`}
+              >
+                企业职工
+              </button>
+            </div>
+          </div>
         </div>
 
         {value.regionId === 'custom' && (
@@ -186,37 +208,15 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
         )}
 
         <div>
-          <span className="mb-1 block text-stone-500">参保身份</span>
-          <div role="group" aria-label="参保身份" className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              aria-pressed={value.identity === 'flexible'}
-              onClick={() => onChange({ identity: 'flexible' })}
-              className={`rounded-sm border px-3 py-2 ${value.identity === 'flexible' ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-300'}`}
-            >
-              灵活就业
-            </button>
-            <button
-              type="button"
-              aria-pressed={value.identity === 'employee'}
-              onClick={() => onChange({ identity: 'employee' })}
-              className={`rounded-sm border px-3 py-2 ${value.identity === 'employee' ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-300'}`}
-            >
-              企业职工
-            </button>
-          </div>
-        </div>
-
-        <div>
           <span className="mb-1 block text-stone-500">缴费档次</span>
-          <div role="group" aria-label="缴费档次" className="flex flex-wrap gap-2">
+          <div role="group" aria-label="缴费档次" className="flex flex-nowrap gap-1">
             {region.tiers.map((tier) => (
               <button
                 key={tier.ratio}
                 type="button"
                 aria-pressed={value.ratio === tier.ratio}
                 onClick={() => handleTier(tier.ratio)}
-                className={`rounded-full border px-3 py-2 ${value.ratio === tier.ratio ? 'border-[var(--color-vermilion)] bg-[var(--color-vermilion)] text-white' : 'border-stone-300'}`}
+                className={`rounded-full border px-1 py-1.5 text-xs ${value.ratio === tier.ratio ? 'border-[var(--color-vermilion)] bg-[var(--color-vermilion)] text-white' : 'border-stone-300'}`}
               >
                 {ratioLabel(tier.ratio)}
               </button>

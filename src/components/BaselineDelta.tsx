@@ -71,14 +71,8 @@ export function BaselineDelta({ current, baselineInput, baselineResult, onSet, o
           <span>继续缴 <strong className="font-medium text-stone-800">{baselineInput.futureYears} 年</strong></span>
           <span>预期 <strong className="font-medium text-stone-800">{baselineInput.lifeExpectancy} 岁</strong></span>
         </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={onSet}
-            className="rounded-sm border border-stone-300 px-3 py-1.5 text-xs text-stone-700 transition-colors hover:border-stone-500"
-          >
-            更新基准
-          </button>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-stone-500">基准锁定于设定时</span>
           <button
             type="button"
             onClick={onClear}
