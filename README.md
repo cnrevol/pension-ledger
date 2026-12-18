@@ -66,10 +66,11 @@ pnpm deploy:drop
 
 EdgeOne Pages（腾讯云）功能最接近 GitHub Pages，支持 Git 推送自动部署、国内节点免费公测，但需要在腾讯云控制台绑定仓库，未纳入本仓库自动化。
 
-## 上线前需要替换
+## 二维码与域名
 
-- `public/qr-placeholder.svg`：换成公众号/企微二维码。
-- `PUBLIC_SITE_URL`：换成规范域名；二维码与分享链接都读它。
+- 公众号二维码：`public/wechat-qr.jpg`（430×430，已替换）。更换时保持文件名，或同步修改 `src/components/CTA.tsx`。
+- `PUBLIC_SITE_URL`：规范域名；分享链接与结果卡片二维码都读它。
+- 页面底部 CTA 的二维码是公众号；结果卡片上的二维码是当前参数页面链接，两者用途不同。
 
 ## 免责声明
 
