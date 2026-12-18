@@ -43,7 +43,7 @@ export function Calculator() {
   const [urlWarning, setUrlWarning] = useState(false);
   const [baseline, setBaseline] = useState<CalcInput | null>(null);
   const [copied, setCopied] = useState(false);
-  const [mobileParamsOpen, setMobileParamsOpen] = useState(false);
+  const [mobileParamsOpen, setMobileParamsOpen] = useState(true);
   const mobilePanelRef = useRef<HTMLDetailsElement>(null);
   const scenarioState = useScenarios();
   const shareRef = useDialogFocus(shareOpen, () => setShareOpen(false));
