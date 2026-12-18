@@ -6,6 +6,7 @@ import { track } from '../lib/analytics';
 import { DEFAULT_INPUT } from '../lib/defaults';
 import { decodeStoredInput } from '../lib/persist';
 import { decodeState, encodeState } from '../lib/urlState';
+import { BaselineDelta } from './BaselineDelta';
 import { CTA } from './CTA';
 import { InputPanel } from './InputPanel';
 import { PayoutChart } from './PayoutChart';
@@ -35,6 +36,7 @@ export function Calculator() {
   const [hydrated, setHydrated] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [urlWarning, setUrlWarning] = useState(false);
+  const [baseline, setBaseline] = useState<CalcInput | null>(null);
 
   useEffect(() => {
     const search = window.location.search;
@@ -89,8 +91,13 @@ export function Calculator() {
 
   const regionMap = useMemo(() => ({ ...REGIONS, custom: region }), [region]);
   const result = useMemo(() => calculate(input, regionMap), [input, regionMap]);
+  const baselineResult = useMemo(
+    () => (baseline ? calculate(baseline, regionMap) : null),
+    [baseline, regionMap],
+  );
 
   function handleChange(patch: Partial<CalcInput>) {
+    if ('regionId' in patch) setBaseline(null);
     setInput((prev) => {
       const next = { ...prev, ...patch };
       if ('regionId' in patch || 'identity' in patch) delete next.monthlyPayment;
@@ -120,7 +127,7 @@ export function Calculator() {
       )}
 
       <div className="grid gap-5 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
-        <div className="lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto lg:pr-1">
+        <div className="input-shell lg:sticky lg:top-4">
           {isDesktop ? (
             <InputPanel value={input} onChange={handleChange} regions={REGIONS} />
           ) : (
@@ -141,6 +148,15 @@ export function Calculator() {
               track('share_open');
             }}
           >
+            {!impossible && (
+              <BaselineDelta
+                current={result}
+                baselineInput={baseline}
+                baselineResult={baselineResult}
+                onSet={() => setBaseline({ ...input })}
+                onClear={() => setBaseline(null)}
+              />
+            )}
             {!impossible && <PayoutChart result={result} />}
             {!impossible && (
               <TierCompare input={input} region={region} regionMap={regionMap} />

@@ -43,4 +43,13 @@ describe('Calculator', () => {
     await userEvent.click(screen.getByRole('button', { name: '企业职工' }));
     expect((screen.getByLabelText(/当前月缴/) as HTMLInputElement).value).not.toBe(before);
   });
+
+  it('shows the delta strip after setting a baseline', async () => {
+    render(<Calculator />);
+    await userEvent.click(screen.getByRole('button', { name: '设为对比基准' }));
+    expect(screen.getByText('对比基准')).toBeInTheDocument();
+    const tierGroup = screen.getByRole('group', { name: '缴费档次' });
+    await userEvent.click(within(tierGroup).getByRole('button', { name: '100%' }));
+    expect(screen.getByText('未来多缴')).toBeInTheDocument();
+  });
 });

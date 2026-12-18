@@ -70,6 +70,15 @@ textarea {
   position: relative;
 }
 
+/* On short laptop screens the full parameter console is taller than the
+   viewport; keep it usable with a scoped internal scroll. */
+@media (min-width: 1024px) and (max-height: 880px) {
+  .input-shell {
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+  }
+}
+
 @keyframes value-in {
   from {
     opacity: 0.55;

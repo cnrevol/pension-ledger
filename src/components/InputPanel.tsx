@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CalcInput, RegionId, RegionPolicy } from '../core/types';
 import { retirementAgeBounds } from '../core/retirement';
 import { getRegion } from '../data/regions';
@@ -24,6 +24,16 @@ function ratioLabel(ratio: number): string {
 
 export function InputPanel({ value, onChange, regions, bare = false }: Props) {
   const [advanced, setAdvanced] = useState(false);
+
+  useEffect(() => {
+    if (!advanced) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAdvanced(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [advanced]);
+
   const region = value.regionId === 'custom'
     ? getRegion('custom', value.customBases ?? { pensionBase: 7000, base60: 4200 })
     : regions[value.regionId];
@@ -58,10 +68,12 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
 
   return (
     <section data-testid="input-panel" className={bare ? '' : 'rounded-md border border-stone-300 bg-white p-5'}>
-      {!bare && <h2 className="mb-4 font-serif text-lg text-stone-900">测算参数</h2>}
+      {!bare && <h2 className="mb-1 font-serif text-lg text-stone-900">测算参数</h2>}
+      <p className="mb-4 text-xs text-stone-500">先调核心计划，档案与假设收在下方。</p>
 
       <div className="space-y-4 text-sm">
-        <h3 className="text-xs font-medium text-stone-500">基本信息</h3>
+        <h3 className="text-xs font-medium text-stone-500">核心计划</h3>
+
         <div>
           <label htmlFor="region" className="mb-1 block text-stone-500">参保地</label>
           <select
@@ -133,80 +145,6 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label htmlFor="sex" className="mb-1 block text-stone-500">性别</label>
-            <select
-              id="sex"
-              value={value.sex}
-              onChange={(e) => onChange({
-                sex: e.target.value as CalcInput['sex'],
-                retirementAgeOverride: undefined,
-              })}
-              className="w-full rounded-sm border border-stone-300 bg-white px-3 py-2"
-            >
-              <option value="male">男</option>
-              <option value="female55">女（原 55）</option>
-              <option value="female50">女（原 50）</option>
-            </select>
-          </div>
-          <div>
-            <label htmlFor="birth" className="mb-1 block text-stone-500">出生年月</label>
-            <input
-              id="birth"
-              type="month"
-              value={value.birth}
-              onChange={(e) => onChange({ birth: e.target.value, retirementAgeOverride: undefined })}
-              className="w-full rounded-sm border border-stone-300 px-3 py-2"
-            />
-          </div>
-        </div>
-
-        <div className="border-t border-stone-100 pt-4">
-          <h3 className="mb-3 text-xs font-medium text-stone-500">缴费情况</h3>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label htmlFor="paidYears" className="mb-1 block text-stone-500">已缴年限</label>
-            <input
-              id="paidYears"
-              type="number"
-              min={0}
-              max={44}
-              step={0.5}
-              value={value.paidYears}
-              onChange={(e) => onChange({ paidYears: Number(e.target.value) })}
-              className="w-full rounded-sm border border-stone-300 px-3 py-2"
-            />
-          </div>
-          <div>
-            <label htmlFor="pastRatio" className="mb-1 block text-stone-500">过去平均档次</label>
-            <select
-              id="pastRatio"
-              value={value.pastRatio}
-              onChange={(e) => onChange({ pastRatio: Number(e.target.value) })}
-              className="w-full rounded-sm border border-stone-300 bg-white px-3 py-2"
-            >
-              {region.tiers.map((tier) => (
-                <option key={tier.ratio} value={tier.ratio}>{ratioLabel(tier.ratio)}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label htmlFor="accountBalance" className="mb-1 block text-stone-500">个人账户余额（元）</label>
-          <input
-            id="accountBalance"
-            type="number"
-            min={0}
-            step={1000}
-            value={value.accountBalance}
-            onChange={(e) => onChange({ accountBalance: Number(e.target.value) })}
-            className="w-full rounded-sm border border-stone-300 px-3 py-2"
-          />
-        </div>
-
         <div>
           <span className="mb-1 block text-stone-500">缴费档次</span>
           <div role="group" aria-label="缴费档次" className="flex flex-wrap gap-2">
@@ -236,28 +174,27 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
             className="w-full rounded-sm border border-stone-300 px-3 py-2"
           />
           <p className="mt-1 text-xs leading-4 text-stone-500">
-            当前缴费基数 {formatCurrency(currentBase)} 元/月 · 当地 100% 基数 {formatCurrency(region.avgWage)} 元/月
+            当前缴费基数 {formatCurrency(currentBase)} 元/月，当地 100% 基数 {formatCurrency(region.avgWage)} 元/月
           </p>
           <p className="text-xs leading-4 text-stone-500">
             {value.identity === 'flexible'
               ? '个人缴 20%：8% 入个人账户，12% 入统筹'
-              : '个人缴 8% 入个人账户；单位缴 16% 入统筹'}
+              : '个人缴 8% 入个人账户，单位缴 16% 入统筹'}
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="futureRatio" className="mb-1 block text-stone-500">未来平均档次</label>
-            <select
-              id="futureRatio"
-              value={value.futureRatio}
-              onChange={(e) => onChange({ futureRatio: Number(e.target.value) })}
-              className="w-full rounded-sm border border-stone-300 bg-white px-3 py-2"
-            >
-              {region.tiers.map((tier) => (
-                <option key={tier.ratio} value={tier.ratio}>{ratioLabel(tier.ratio)}</option>
-              ))}
-            </select>
+            <label htmlFor="accountBalance" className="mb-1 block text-stone-500">个人账户余额（元）</label>
+            <input
+              id="accountBalance"
+              type="number"
+              min={0}
+              step={1000}
+              value={value.accountBalance}
+              onChange={(e) => onChange({ accountBalance: Number(e.target.value) })}
+              className="w-full rounded-sm border border-stone-300 px-3 py-2"
+            />
           </div>
           <div>
             <label htmlFor="futureYears" className="mb-1 block text-stone-500">计划继续缴几年</label>
@@ -274,9 +211,6 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
           </div>
         </div>
 
-        <div className="border-t border-stone-100 pt-4">
-          <h3 className="mb-3 text-xs font-medium text-stone-500">退休与寿命</h3>
-        </div>
         <div>
           <label htmlFor="retirementAge" className="mb-1 block text-stone-500">
             退休年龄（政策推算 {bounds.legal.toFixed(1)} 岁）
@@ -320,58 +254,166 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
           <p className="mt-1 text-xs text-stone-500">全国人均预期寿命约 79 岁；健康预期寿命约 69 岁。</p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setAdvanced((open) => !open)}
-          className="text-sm text-stone-500 underline underline-offset-4"
-        >
-          高级假设
-        </button>
-
-        {advanced && (
-          <div className="grid grid-cols-3 gap-3 rounded-xl bg-stone-50 p-3">
-            <div>
-              <label htmlFor="baseGrowth" className="mb-1 block text-xs text-stone-500">计发基数年增长</label>
-              <input
-                id="baseGrowth"
-                type="number"
-                step={0.1}
-                value={(value.assumptions.baseGrowth * 100).toFixed(1)}
-                onChange={(e) => onChange({
-                  assumptions: { ...value.assumptions, baseGrowth: Number(e.target.value) / 100 },
-                })}
-                className="w-full rounded-sm border border-stone-300 px-2 py-1.5"
-              />
+        <details className="border-t border-stone-200 pt-3">
+          <summary className="cursor-pointer text-sm text-stone-500">个人档案与历史缴费</summary>
+          <div className="mt-3 space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="sex" className="mb-1 block text-stone-500">性别</label>
+                <select
+                  id="sex"
+                  value={value.sex}
+                  onChange={(e) => onChange({
+                    sex: e.target.value as CalcInput['sex'],
+                    retirementAgeOverride: undefined,
+                  })}
+                  className="w-full rounded-sm border border-stone-300 bg-white px-3 py-2"
+                >
+                  <option value="male">男</option>
+                  <option value="female55">女（原 55）</option>
+                  <option value="female50">女（原 50）</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="birth" className="mb-1 block text-stone-500">出生年月</label>
+                <input
+                  id="birth"
+                  type="month"
+                  value={value.birth}
+                  onChange={(e) => onChange({ birth: e.target.value, retirementAgeOverride: undefined })}
+                  className="w-full rounded-sm border border-stone-300 px-3 py-2"
+                />
+              </div>
             </div>
-            <div>
-              <label htmlFor="accountRate" className="mb-1 block text-xs text-stone-500">记账利率</label>
-              <input
-                id="accountRate"
-                type="number"
-                step={0.1}
-                value={(value.assumptions.accountRate * 100).toFixed(1)}
-                onChange={(e) => onChange({
-                  assumptions: { ...value.assumptions, accountRate: Number(e.target.value) / 100 },
-                })}
-                className="w-full rounded-sm border border-stone-300 px-2 py-1.5"
-              />
-            </div>
-            <div>
-              <label htmlFor="pensionAdjust" className="mb-1 block text-xs text-stone-500">养老金年调整</label>
-              <input
-                id="pensionAdjust"
-                type="number"
-                step={0.1}
-                value={(value.assumptions.pensionAdjust * 100).toFixed(1)}
-                onChange={(e) => onChange({
-                  assumptions: { ...value.assumptions, pensionAdjust: Number(e.target.value) / 100 },
-                })}
-                className="w-full rounded-sm border border-stone-300 px-2 py-1.5"
-              />
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="paidYears" className="mb-1 block text-stone-500">已缴年限</label>
+                <input
+                  id="paidYears"
+                  type="number"
+                  min={0}
+                  max={44}
+                  step={0.5}
+                  value={value.paidYears}
+                  onChange={(e) => onChange({ paidYears: Number(e.target.value) })}
+                  className="w-full rounded-sm border border-stone-300 px-3 py-2"
+                />
+              </div>
+              <div>
+                <label htmlFor="pastRatio" className="mb-1 block text-stone-500">过去平均档次</label>
+                <select
+                  id="pastRatio"
+                  value={value.pastRatio}
+                  onChange={(e) => onChange({ pastRatio: Number(e.target.value) })}
+                  className="w-full rounded-sm border border-stone-300 bg-white px-3 py-2"
+                >
+                  {region.tiers.map((tier) => (
+                    <option key={tier.ratio} value={tier.ratio}>{ratioLabel(tier.ratio)}</option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
-        )}
+        </details>
+
+        <div className="flex items-center justify-between border-t border-stone-200 pt-3">
+          <button
+            type="button"
+            onClick={() => setAdvanced(true)}
+            className="text-sm text-stone-500"
+          >
+            高级假设
+          </button>
+          <span className="text-xs text-stone-500" aria-hidden="true">展开</span>
+        </div>
       </div>
+
+      {advanced && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="高级假设"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4"
+          onClick={() => setAdvanced(false)}
+        >
+          <div
+            className="w-full max-w-md overscroll-contain rounded-lg bg-white p-5"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-stone-200 pb-3">
+              <h3 className="font-serif text-lg text-stone-900">高级假设</h3>
+              <button
+                type="button"
+                aria-label="关闭高级假设"
+                onClick={() => setAdvanced(false)}
+                className="rounded-sm border border-stone-300 px-2.5 py-1 text-xs text-stone-500"
+              >
+                关闭
+              </button>
+            </div>
+            <div className="mt-4 space-y-4">
+              <div>
+                <label htmlFor="futureRatio" className="mb-1 block text-sm text-stone-500">未来平均档次</label>
+                <select
+                  id="futureRatio"
+                  value={value.futureRatio}
+                  onChange={(e) => onChange({
+                    futureRatio: Number(e.target.value),
+                    monthlyPayment: undefined,
+                  })}
+                  className="w-full rounded-sm border border-stone-300 bg-white px-3 py-2"
+                >
+                  {region.tiers.map((tier) => (
+                    <option key={tier.ratio} value={tier.ratio}>{ratioLabel(tier.ratio)}</option>
+                  ))}
+                </select>
+                <p className="mt-1 text-xs text-stone-500">仅用于未来缴费的平均档次；当前档次在上方选择。</p>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label htmlFor="baseGrowth" className="mb-1 block text-xs text-stone-500">计发基数年增长</label>
+                  <input
+                    id="baseGrowth"
+                    type="number"
+                    step={0.1}
+                    value={(value.assumptions.baseGrowth * 100).toFixed(1)}
+                    onChange={(e) => onChange({
+                      assumptions: { ...value.assumptions, baseGrowth: Number(e.target.value) / 100 },
+                    })}
+                    className="w-full rounded-sm border border-stone-300 px-2 py-1.5"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="accountRate" className="mb-1 block text-xs text-stone-500">记账利率</label>
+                  <input
+                    id="accountRate"
+                    type="number"
+                    step={0.1}
+                    value={(value.assumptions.accountRate * 100).toFixed(1)}
+                    onChange={(e) => onChange({
+                      assumptions: { ...value.assumptions, accountRate: Number(e.target.value) / 100 },
+                    })}
+                    className="w-full rounded-sm border border-stone-300 px-2 py-1.5"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="pensionAdjust" className="mb-1 block text-xs text-stone-500">养老金年调整</label>
+                  <input
+                    id="pensionAdjust"
+                    type="number"
+                    step={0.1}
+                    value={(value.assumptions.pensionAdjust * 100).toFixed(1)}
+                    onChange={(e) => onChange({
+                      assumptions: { ...value.assumptions, pensionAdjust: Number(e.target.value) / 100 },
+                    })}
+                    className="w-full rounded-sm border border-stone-300 px-2 py-1.5"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
