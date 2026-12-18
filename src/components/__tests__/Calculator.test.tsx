@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Calculator } from '../Calculator';
@@ -30,10 +30,14 @@ describe('Calculator', () => {
     expect(screen.getByTestId('monthly-total')).toBeInTheDocument();
   });
 
-  it('opens the share card dialog', async () => {
+  it('opens the share card dialog and focuses the close action', async () => {
     render(<Calculator />);
     await userEvent.click(screen.getByRole('button', { name: /生成.*卡片/ }));
-    expect(screen.getByRole('dialog', { name: '测算卡片' })).toBeInTheDocument();
+    const dialog = screen.getByRole('dialog', { name: '测算卡片' });
+    expect(dialog).toBeInTheDocument();
+    await waitFor(() => {
+      expect(within(dialog).getByRole('button', { name: '关闭' })).toHaveFocus();
+    });
   });
 
   it('recomputes the monthly payment when identity changes', async () => {
@@ -42,6 +46,13 @@ describe('Calculator', () => {
     const before = input.value;
     await userEvent.click(screen.getByRole('button', { name: '企业职工' }));
     expect((screen.getByLabelText(/当前月缴/) as HTMLInputElement).value).not.toBe(before);
+  });
+
+  it('saves a scenario in the library', async () => {
+    render(<Calculator />);
+    await userEvent.click(screen.getByText(/方案库/));
+    await userEvent.click(screen.getByRole('button', { name: '保存当前方案' }));
+    expect(await screen.findByDisplayValue('方案 1')).toBeInTheDocument();
   });
 
   it('shows the delta strip after setting a baseline', async () => {

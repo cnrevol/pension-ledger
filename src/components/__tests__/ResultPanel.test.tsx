@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ResultPanel } from '../ResultPanel';
@@ -86,5 +86,8 @@ describe('ResultPanel', () => {
     expect(dialog).toHaveTextContent('基础养老金');
     expect(dialog).toHaveTextContent('1,813');
     expect(dialog).toHaveTextContent('139');
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: '关闭计算公式' })).toHaveFocus();
+    });
   });
 });

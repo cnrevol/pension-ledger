@@ -1,7 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { COPY } from '../data/copy';
-import { REGIONS } from '../data/regions';
+import { REGIONS } from "../data/regions";
+import { ANNUITY_MONTHS } from "../core/annuity";
+import { minimumContributionYears } from "../core/retirement";
+
+const annuityRows = Object.entries(ANNUITY_MONTHS).map(([age, months]) => ({ age: Number(age), months }));
+const minRows = Array.from({ length: 11 }, (_, index) => 2029 + index).map((year) => ({ year, years: minimumContributionYears(year) }));
 
 const regions = Object.values(REGIONS);
 ---
@@ -49,8 +54,38 @@ const regions = Object.values(REGIONS);
           </li>
         ))}
       </ul>
+      <p class="mt-3 text-xs text-stone-500">数据更新记录：2026-12 初版；下次复核 2027-01。</p>
 
-      <h2 class="font-serif text-xl text-stone-900">6. 已知局限</h2>
+      <h2 class="font-serif text-xl text-stone-900">6. 计发月数与最低缴费年限</h2>
+      <div class="grid grid-cols-4 gap-x-4 gap-y-1 text-xs md:grid-cols-6">
+        {annuityRows.map(({ age, months }) => (
+          <div class="flex justify-between border-b border-stone-100 py-1">
+            <span class="text-stone-500">{age} 岁</span>
+            <span class="tabular-nums">{months}</span>
+          </div>
+        ))}
+      </div>
+      <p class="mt-2 text-xs text-stone-500">计发月数按退休时周岁取整；表内为现行 40–70 岁标准。</p>
+
+      <table class="mt-4 w-full text-left text-xs tabular-nums">
+        <thead class="text-stone-500">
+          <tr>
+            <th class="py-1 font-normal">退休年份</th>
+            <th class="py-1 font-normal">最低缴费年限</th>
+          </tr>
+        </thead>
+        <tbody>
+          {minRows.map(({ year, years }) => (
+            <tr class="border-t border-stone-100">
+              <td class="py-1">{year}</td>
+              <td class="py-1">{years} 年</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="mt-2 text-xs text-stone-500">2029 年及以前 15 年；2030 年起每年提高 6 个月；2039 年起 20 年。</p>
+
+      <h2 class="font-serif text-xl text-stone-900">7. 已知局限</h2>
       <p>未处理视同缴费年限、医保、企业年金、个人养老金和跨省转移的细微规则；计算结果以社保经办机构核定为准。</p>
     </section>
 

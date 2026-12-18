@@ -172,9 +172,9 @@ export function TierCompare({ input, region, regionMap }: Props) {
           <text x="0" y={panelBTop + 2} fontSize={compact ? 11 : 12} fill={INK}>个人累计缴费与累计领取（万元）</text>
           <g>
             <rect x={width - 150} y={panelBTop - 8} width="10" height="4" fill={CONTRIBUTION} />
-            <text x={width - 135} y={panelBTop - 2} fontSize={compact ? 9 : 10} fill={MUTED}>个人累计缴费</text>
+            <text x={width - 135} y={panelBTop - 2} fontSize={10} fill={MUTED}>个人累计缴费</text>
             <rect x={width - 70} y={panelBTop - 8} width="10" height="4" fill={PAYOUT} />
-            <text x={width - 55} y={panelBTop - 2} fontSize={compact ? 9 : 10} fill={MUTED}>累计领取</text>
+            <text x={width - 55} y={panelBTop - 2} fontSize={10} fill={MUTED}>累计领取</text>
           </g>
           {amountTicks.map((tick) => (
             <g key={`a-${tick}`}>
@@ -197,11 +197,11 @@ export function TierCompare({ input, region, regionMap }: Props) {
                   {Math.round(row.ratio * 100)}%
                 </text>
                 <rect x={plotLeft} y={cy - 11} width={contributionWidth} height="9" fill={CONTRIBUTION} opacity="0.9" />
-                <text x={plotLeft + contributionWidth + 4} y={cy - 3} fontSize={compact ? 9 : 10} fill={INK}>
+                <text x={plotLeft + contributionWidth + 4} y={cy - 3} fontSize={10} fill={INK}>
                   {formatWan(row.contribution)}
                 </text>
                 <rect x={plotLeft} y={cy + 2} width={cumulativeWidth} height="9" fill={PAYOUT} opacity="0.9" />
-                <text x={plotLeft + cumulativeWidth + 4} y={cy + 10} fontSize={compact ? 9 : 10} fill={INK}>
+                <text x={plotLeft + cumulativeWidth + 4} y={cy + 10} fontSize={10} fill={INK}>
                   {formatWan(row.cumulative)}
                 </text>
               </g>

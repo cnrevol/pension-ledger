@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildChartBox, buildChartPoints, buildMarkers } from '../PayoutChart';
+import { buildChartBox, buildChartData, buildChartPoints, buildMarkers } from '../PayoutChart';
 import { calculate } from '../../core/calc';
 import { REGIONS } from '../../data/regions';
 import { DEFAULT_INPUT } from '../../lib/defaults';
@@ -31,6 +31,14 @@ describe('chart geometry', () => {
     const labels = buildMarkers(result, box).map((m) => m.label);
     expect(labels).toContain('账户领完');
     expect(labels).toContain('统筹回收');
+  });
+
+  it('merges the baseline domain and includes its payout', () => {
+    const current = calculate({ ...DEFAULT_INPUT, lifeExpectancy: 80 }, REGIONS);
+    const baseline = calculate({ ...DEFAULT_INPUT, lifeExpectancy: 90 }, REGIONS);
+    const data = buildChartData(current, baseline);
+    expect(data.baselinePayout?.length).toBeGreaterThan(0);
+    expect(data.endAge).toBeGreaterThanOrEqual(90);
   });
 
   it('keeps early retirement ages (female50) on the chart', () => {

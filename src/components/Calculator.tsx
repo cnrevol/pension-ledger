@@ -6,11 +6,15 @@ import { track } from '../lib/analytics';
 import { DEFAULT_INPUT } from '../lib/defaults';
 import { decodeStoredInput } from '../lib/persist';
 import { decodeState, encodeState } from '../lib/urlState';
+import { MAX_SCENARIOS, scenarioToInput, type SavedScenario } from '../lib/scenarios';
+import { useDialogFocus } from '../lib/useDialogFocus';
+import { useScenarios } from '../lib/useScenarios';
 import { BaselineDelta } from './BaselineDelta';
 import { CTA } from './CTA';
 import { InputPanel } from './InputPanel';
 import { PayoutChart } from './PayoutChart';
 import { ResultPanel } from './ResultPanel';
+import { ScenarioLibrary } from './ScenarioLibrary';
 import { ShareCard } from './ShareCard';
 import { TierCompare } from './TierCompare';
 
@@ -38,6 +42,8 @@ export function Calculator() {
   const [urlWarning, setUrlWarning] = useState(false);
   const [baseline, setBaseline] = useState<CalcInput | null>(null);
   const [copied, setCopied] = useState(false);
+  const scenarioState = useScenarios();
+  const shareRef = useDialogFocus(shareOpen, () => setShareOpen(false));
 
   useEffect(() => {
     const search = window.location.search;
@@ -61,15 +67,6 @@ export function Calculator() {
     if (!hydrated) return;
     track('calc_complete');
   }, [hydrated]);
-
-  useEffect(() => {
-    if (!shareOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setShareOpen(false);
-    };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [shareOpen]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -118,6 +115,18 @@ export function Calculator() {
     ? 'https://example.com'
     : `${window.location.origin}${window.location.pathname}${encodeState(input)}`;
   const impossible = result.qualification.impossible === true;
+
+  function loadScenario(scenario: SavedScenario) {
+    setInput(scenarioToInput(scenario));
+    setBaseline(null);
+    setShareOpen(false);
+    window.setTimeout(() => {
+      document.querySelector('[data-testid="result-panel"]')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }, 80);
+  }
 
   async function copyLink() {
     try {
@@ -170,9 +179,20 @@ export function Calculator() {
                 onClear={() => setBaseline(null)}
               />
             )}
-            {!impossible && <PayoutChart result={result} />}
+            {!impossible && <PayoutChart result={result} baseline={baselineResult} />}
             {!impossible && (
               <TierCompare input={input} region={region} regionMap={regionMap} />
+            )}
+            {!impossible && (
+              <ScenarioLibrary
+                scenarios={scenarioState.scenarios}
+                onSave={(name) => scenarioState.save(input, name)}
+                onLoad={loadScenario}
+                onDelete={scenarioState.remove}
+                onRename={scenarioState.rename}
+                storageError={scenarioState.error}
+                max={MAX_SCENARIOS}
+              />
             )}
           </ResultPanel>
         </div>
@@ -191,6 +211,7 @@ export function Calculator() {
           onClick={() => setShareOpen(false)}
         >
           <div
+            ref={shareRef}
             className="relative w-full max-w-4xl overscroll-contain rounded-lg bg-white p-4 shadow-2xl md:p-5"
             onClick={(event) => event.stopPropagation()}
           >

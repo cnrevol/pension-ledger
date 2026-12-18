@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import type { CalcResult } from '../core/types';
 import { formatAge, formatCurrency, formatWan } from '../lib/format';
+import { useDialogFocus } from '../lib/useDialogFocus';
+import { CompositionBar } from './CompositionBar';
 
 interface Props {
   result: CalcResult;
@@ -24,15 +26,7 @@ function Figure({ label, value }: { label: string; value: string }) {
 
 export function ResultPanel({ result, onShare, onCopyLink, copied = false, children }: Props) {
   const [formulaOpen, setFormulaOpen] = useState(false);
-
-  useEffect(() => {
-    if (!formulaOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setFormulaOpen(false);
-    };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [formulaOpen]);
+  const formulaRef = useDialogFocus(formulaOpen, () => setFormulaOpen(false));
   const flexible = result.breakEven.pooledAge !== null;
   const identityLabel = result.identity === 'flexible' ? '灵活就业' : '企业职工';
   const f = result.formula;
@@ -132,6 +126,7 @@ export function ResultPanel({ result, onShare, onCopyLink, copied = false, child
             基础 {formatCurrency(result.monthly.basic)} + 个人账户 {formatCurrency(result.monthly.account)}；
             {result.retirement.date} 起领；数据版本 {result.region.dataVersion}。
           </p>
+          <CompositionBar basic={result.monthly.basic} account={result.monthly.account} />
         </div>
 
         <dl className="grid grid-cols-2 gap-px border-t border-stone-200 bg-stone-200 text-xs sm:grid-cols-4">
@@ -233,6 +228,7 @@ export function ResultPanel({ result, onShare, onCopyLink, copied = false, child
           onClick={() => setFormulaOpen(false)}
         >
           <div
+            ref={formulaRef}
             className="max-h-[85vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-lg bg-white p-5"
             onClick={(event) => event.stopPropagation()}
           >

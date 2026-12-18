@@ -22,9 +22,19 @@ export interface ChartMarker {
   label: string;
 }
 
-interface SeriesPoint {
+export interface ChartSeriesPoint {
   age: number;
   value: number;
+}
+
+export interface ChartData {
+  startAge: number;
+  endAge: number;
+  retirement: number;
+  contribution: ChartSeriesPoint[];
+  payout: ChartSeriesPoint[];
+  monthly: ChartSeriesPoint[];
+  baselinePayout?: ChartSeriesPoint[];
 }
 
 const PAYOUT = '#b5552f';
@@ -75,7 +85,7 @@ function niceMax(value: number): number {
   return step * magnitude;
 }
 
-function interpolate(points: SeriesPoint[], age: number): number {
+function interpolate(points: ChartSeriesPoint[], age: number): number {
   if (points.length === 0) return 0;
   if (age <= points[0]!.age) return points[0]!.value;
   for (let i = 1; i < points.length; i += 1) {
@@ -90,7 +100,7 @@ function interpolate(points: SeriesPoint[], age: number): number {
   return points[points.length - 1]!.value;
 }
 
-export function buildChartData(result: CalcResult) {
+function buildOne(result: CalcResult): ChartData {
   const startAge = Math.max(0, Math.min(
     Math.floor(result.currentAge),
     Math.floor(result.retirement.age) - 1,
@@ -102,7 +112,7 @@ export function buildChartData(result: CalcResult) {
   ));
   const retirement = result.retirement.age;
 
-  const contribution: SeriesPoint[] = [];
+  const contribution: ChartSeriesPoint[] = [];
   if (result.currentAge >= retirement) {
     contribution.push(
       { age: startAge, value: result.contributions.personalCash },
@@ -116,7 +126,7 @@ export function buildChartData(result: CalcResult) {
     );
   }
 
-  const payout: SeriesPoint[] = [{ age: startAge, value: 0 }];
+  const payout: ChartSeriesPoint[] = [{ age: startAge, value: 0 }];
   if (startAge < retirement) payout.push({ age: retirement, value: 0 });
   for (const point of result.series) {
     if (point.age >= retirement && point.age <= endAge) {
@@ -128,7 +138,7 @@ export function buildChartData(result: CalcResult) {
   }
 
   const adjust = result.meta.assumptions.pensionAdjust;
-  const monthly: SeriesPoint[] = [{ age: retirement, value: result.monthly.total }];
+  const monthly: ChartSeriesPoint[] = [{ age: retirement, value: result.monthly.total }];
   for (let age = Math.floor(retirement) + 1; age <= endAge; age += 1) {
     const years = Math.max(0, Math.floor(age - retirement));
     monthly.push({ age, value: result.monthly.total * Math.pow(1 + adjust, years) });
@@ -137,10 +147,28 @@ export function buildChartData(result: CalcResult) {
   return { startAge, endAge, retirement, contribution, payout, monthly };
 }
 
-export function PayoutChart({ result }: { result: CalcResult }) {
+export function buildChartData(result: CalcResult, baseline: CalcResult | null = null): ChartData {
+  const current = buildOne(result);
+  if (!baseline) return current;
+  const base = buildOne(baseline);
+  return {
+    ...current,
+    startAge: Math.min(current.startAge, base.startAge),
+    endAge: Math.max(current.endAge, base.endAge),
+    baselinePayout: base.payout,
+  };
+}
+
+export function PayoutChart({
+  result,
+  baseline = null,
+}: {
+  result: CalcResult;
+  baseline?: CalcResult | null;
+}) {
   const { ref, width } = useElementWidth();
   const [hoverAge, setHoverAge] = useState<number | null>(null);
-  const data = useMemo(() => buildChartData(result), [result]);
+  const data = useMemo(() => buildChartData(result, baseline), [result, baseline]);
 
   const height = width < 560 ? 600 : 560;
   const compact = width < 560;
@@ -159,6 +187,7 @@ export function PayoutChart({ result }: { result: CalcResult }) {
     result.contributions.personalCash,
     result.cumulative.toLife,
     data.payout[data.payout.length - 1]?.value ?? 0,
+    ...(data.baselinePayout?.map((point) => point.value) ?? []),
   ) * 1.12);
   const monthlyAtEnd = result.monthly.total * Math.pow(
     1 + result.meta.assumptions.pensionAdjust,
@@ -174,10 +203,10 @@ export function PayoutChart({ result }: { result: CalcResult }) {
   const y1 = (value: number) => panel1Bottom - (value / yMaxCumulative) * panel1Height;
   const y2 = (value: number) => panel2Bottom - (value / yMaxMonthly) * panel2Height;
 
-  const linePath = (points: SeriesPoint[], yFn: (value: number) => number) => points
+  const linePath = (points: ChartSeriesPoint[], yFn: (value: number) => number) => points
     .map((point, index) => `${index === 0 ? 'M' : 'L'}${ageToX(point.age).toFixed(1)},${yFn(point.value).toFixed(1)}`)
     .join(' ');
-  const areaPath = (points: SeriesPoint[], yFn: (value: number) => number, baseline: number) => {
+  const areaPath = (points: ChartSeriesPoint[], yFn: (value: number) => number, baseline: number) => {
     if (points.length === 0) return '';
     return `${linePath(points, yFn)} L${ageToX(points[points.length - 1]!.age).toFixed(1)},${baseline} L${ageToX(points[0]!.age).toFixed(1)},${baseline} Z`;
   };
@@ -246,6 +275,12 @@ export function PayoutChart({ result }: { result: CalcResult }) {
             <i className="h-2.5 w-2.5 rounded-full" style={{ background: CONTRIBUTION }} />
             个人累计缴费
           </span>
+          {data.baselinePayout && (
+            <span className="inline-flex items-center gap-1.5">
+              <i className="w-4 border-t-2 border-dashed" style={{ borderColor: MUTED }} />
+              基准方案
+            </span>
+          )}
         </div>
       </div>
 
@@ -300,6 +335,9 @@ export function PayoutChart({ result }: { result: CalcResult }) {
 
         <path d={areaPath(data.payout, y1, panel1Bottom)} fill={PAYOUT} opacity="0.1" />
         <path d={linePath(data.contribution, y1)} fill="none" stroke={CONTRIBUTION} strokeWidth="2" />
+        {data.baselinePayout && (
+          <path d={linePath(data.baselinePayout, y1)} fill="none" stroke={MUTED} strokeWidth="2" strokeDasharray="5 4" />
+        )}
         <path d={linePath(data.payout, y1)} fill="none" stroke={PAYOUT} strokeWidth="2.5" />
 
         <path d={areaPath(data.monthly, y2, panel2Bottom)} fill={PAYOUT} opacity="0.08" />
