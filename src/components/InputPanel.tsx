@@ -156,7 +156,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
                 type="button"
                 aria-pressed={value.identity === 'flexible'}
                 onClick={() => onChange({ identity: 'flexible' })}
-                className={`rounded-sm border px-1.5 py-1.5 text-xs ${value.identity === 'flexible' ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-300'}`}
+                className={`rounded-sm border px-1.5 py-1.5 text-xs ${value.identity === 'flexible' ? 'border-[var(--color-vermilion)] bg-[var(--color-vermilion)] text-white' : 'border-stone-300'}`}
               >
                 灵活就业
               </button>
@@ -164,7 +164,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
                 type="button"
                 aria-pressed={value.identity === 'employee'}
                 onClick={() => onChange({ identity: 'employee' })}
-                className={`rounded-sm border px-1.5 py-1.5 text-xs ${value.identity === 'employee' ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-300'}`}
+                className={`rounded-sm border px-1.5 py-1.5 text-xs ${value.identity === 'employee' ? 'border-[var(--color-vermilion)] bg-[var(--color-vermilion)] text-white' : 'border-stone-300'}`}
               >
                 企业职工
               </button>
