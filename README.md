@@ -32,18 +32,18 @@ pnpm build
 
 | 目标 | 地址 | 状态 |
 |---|---|---|
-| 花生壳 Drop（国内） | https://8wh4w2.gicp.fun | 已上线，国内直连、微信可直接打开 |
+| 花生壳 Drop（国内） | https://gicp.fun/s/8wh4w2 或 https://8wh4w2.gicp.fun | 已上线，国内直连、微信可直接打开 |
 | GitHub Pages | https://cnrevol.github.io/pension-ledger/ | 已上线，海外/备份 |
 
 ### 花生壳 Drop（国内主入口）
 
 国内免备案、免费静态托管。**注意该 host 有三个坑**，`scripts/deploy-drop.mjs` 已全部处理：
 
-1. 站点从二级域名根路径提供服务 → 构建必须用 `BASE_PATH=/`（否则资源 404）。
+1. 同一资源有两种地址：二级域名 `https://<code>.gicp.fun/`（资源即站点根）和共享域名路径 `https://gicp.fun/s/<code>/`。根路径资源只在第一种可用，所以构建把资源放在 `/s/<code>/` 前缀下——**两种地址就都能取到**。
 2. 只支持根目录的 index，子目录 `/method/` 返回空响应 → 构建用 `build.format: 'file'`，页面输出为 `method.html`。
 3. `file-hosting update` 只接受 `.zip`，且压缩包内文件名必须是正斜杠。
 
-> 对外只用 https://8wh4w2.gicp.fun 这个二级域名形式。同一资源的 `/s/8wh4w2` 路径短链会返回页面但静态资源 404，不要分享该形式。
+> 两种地址都实测可用。若换了资源（新的 resource id），记得同步 `scripts/deploy-drop.mjs` 里的 `BASE_PATH` 与 `RESOURCE_ID`，也可用 `DROP_BASE_PATH` / `DROP_RESOURCE_ID` 环境变量覆盖。
 
 重新发布（改完代码后一条命令）：
 

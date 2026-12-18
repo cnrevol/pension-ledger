@@ -4,8 +4,10 @@
  *
  * Why this script exists — Drop's static host has three quirks that silently
  * break a default Astro build:
- *   1. The site is served from a subdomain root, so the build must use
- *      BASE_PATH=/ (assets at /_astro/...).
+ *   1. A resource is reachable two ways: https://<code>.gicp.fun/ (subdomain
+ *      root) and https://gicp.fun/s/<code>/ (shared domain + path). Root-relative
+ *      assets work on the first but 404 on the second, so assets are emitted
+ *      under the /s/<code>/ prefix — that resolves on BOTH forms.
  *   2. Directory indexes only work for "/" — /method/ returns an empty body.
  *      Hence `build.format: 'file'` in astro.config.mjs (pages are *.html).
  *   3. `file-hosting update` accepts a .zip, not a directory, and the archive
@@ -18,7 +20,9 @@ import { deflateRawSync } from 'node:zlib';
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
-const SITE_URL = process.env.DROP_SITE_URL ?? 'https://8wh4w2.gicp.fun';
+const SITE_ORIGIN = process.env.DROP_SITE_ORIGIN ?? 'https://gicp.fun';
+const BASE_PATH = process.env.DROP_BASE_PATH ?? '/s/8wh4w2/';
+const PUBLIC_URL = `${SITE_ORIGIN}${BASE_PATH}`;
 const RESOURCE_ID = process.env.DROP_RESOURCE_ID ?? '1797583995812658223';
 const DIST_DIR = 'dist';
 const ZIP_PATH = 'dist-upload.zip';
@@ -128,7 +132,7 @@ function writeZip(outPath, files) {
   writeFileSync(outPath, Buffer.concat([...localParts, centralBuffer, end]));
 }
 
-run('pnpm build', { PUBLIC_SITE_URL: SITE_URL, BASE_PATH: '/' });
+run('pnpm build', { PUBLIC_SITE_URL: SITE_ORIGIN, BASE_PATH });
 
 const files = collectFiles(DIST_DIR);
 const entry = files.find((file) => file.name === 'index.html');
@@ -145,4 +149,4 @@ run(
 );
 
 rmSync(ZIP_PATH, { force: true });
-console.log(`\n✓ Live at ${SITE_URL}`);
+console.log(`\n✓ Live at ${PUBLIC_URL}`);
