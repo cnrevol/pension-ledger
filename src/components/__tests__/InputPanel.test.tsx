@@ -53,7 +53,7 @@ describe('InputPanel', () => {
 
   it('shows the current contribution base and the 100% base', () => {
     render(<InputPanel value={DEFAULT_INPUT} onChange={vi.fn()} regions={REGIONS} />);
-    const base = screen.getByText(/当前缴费基数/);
+    const base = screen.getByText(/当前基数/);
     expect(base).toHaveTextContent('4,533');
     expect(base).toHaveTextContent('7,555');
   });

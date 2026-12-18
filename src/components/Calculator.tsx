@@ -37,6 +37,7 @@ export function Calculator() {
   const [shareOpen, setShareOpen] = useState(false);
   const [urlWarning, setUrlWarning] = useState(false);
   const [baseline, setBaseline] = useState<CalcInput | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const search = window.location.search;
@@ -118,6 +119,16 @@ export function Calculator() {
     : `${window.location.origin}${window.location.pathname}${encodeState(input)}`;
   const impossible = result.qualification.impossible === true;
 
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(siteUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  }
+
   return (
     <div>
       {urlWarning && (
@@ -147,6 +158,8 @@ export function Calculator() {
               setShareOpen(true);
               track('share_open');
             }}
+            onCopyLink={copyLink}
+            copied={copied}
           >
             {!impossible && (
               <BaselineDelta

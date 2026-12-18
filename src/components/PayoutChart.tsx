@@ -234,7 +234,7 @@ export function PayoutChart({ result }: { result: CalcResult }) {
         <div>
           <h3 className="font-serif text-lg text-stone-900">一生的养老金账本</h3>
           <p className="mt-0.5 text-xs text-stone-500">
-            从当前年龄到 {data.endAge} 岁；累计领取与累计缴费的交点即缴费回收年龄
+            从当前年龄到 {data.endAge} 岁；累计领取与个人累计缴费的交点即缴费回收年龄
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs text-stone-600">
@@ -244,7 +244,7 @@ export function PayoutChart({ result }: { result: CalcResult }) {
           </span>
           <span className="inline-flex items-center gap-1.5">
             <i className="h-2.5 w-2.5 rounded-full" style={{ background: CONTRIBUTION }} />
-            累计缴费
+            个人累计缴费
           </span>
         </div>
       </div>
@@ -347,7 +347,7 @@ export function PayoutChart({ result }: { result: CalcResult }) {
         )}
 
         <text x={margin.left + 6} y={panel1Bottom - 8} fontSize={compact ? 10 : 10} fill={MUTED}>
-          累计缴费 {formatWan(result.contributions.personalCash)}
+          个人累计缴费 {formatWan(result.contributions.personalCash)}
         </text>
 
         {hoverAge !== null && (
@@ -358,7 +358,7 @@ export function PayoutChart({ result }: { result: CalcResult }) {
             <text x={tooltipX + 10} y={panel1Top + 22} fontSize="11" fontWeight="600" fill={INK}>{Math.round(hoverAge)} 岁</text>
             <text x={tooltipX + 10} y={panel1Top + 40} fontSize="10" fill={MUTED}>累计领取</text>
             <text x={tooltipX + 156} y={panel1Top + 40} fontSize="10" textAnchor="end" fill={INK}>{formatWan(hoverPayout)}</text>
-            <text x={tooltipX + 10} y={panel1Top + 56} fontSize="10" fill={MUTED}>累计缴费</text>
+            <text x={tooltipX + 10} y={panel1Top + 56} fontSize="10" fill={MUTED}>个人累计缴费</text>
             <text x={tooltipX + 156} y={panel1Top + 56} fontSize="10" textAnchor="end" fill={INK}>{formatWan(hoverContribution)}</text>
             <text x={tooltipX + 10} y={panel1Top + 72} fontSize="10" fill={MUTED}>月养老金</text>
             <text x={tooltipX + 156} y={panel1Top + 72} fontSize="10" textAnchor="end" fill={INK}>
@@ -369,11 +369,14 @@ export function PayoutChart({ result }: { result: CalcResult }) {
       </svg>
 
       <p className="mt-1 text-xs text-stone-500">
-        {compact ? '轻触图表查看任意年龄的累计领取、累计缴费与月养老金。' : '悬停查看任意年龄的累计领取、累计缴费与月养老金。'}
+        {compact ? '轻触图表查看任意年龄的累计领取、个人累计缴费与月养老金。' : '悬停查看任意年龄的累计领取、个人累计缴费与月养老金。'}
       </p>
       <p className="mt-1 text-xs text-stone-500">
         下半部分的月养老金按“高级假设”里的养老金年调整逐年增长（当前{' '}
         {(result.meta.assumptions.pensionAdjust * 100).toFixed(1)}%），不是记账利率或计发基数增长率。
+      </p>
+      <p className="mt-1 text-xs text-stone-500">
+        名义金额，未折现；个人账户余额可继承，统筹部分不可继承。
       </p>
 
       <details className="mt-3 rounded-xl border border-stone-300 bg-white p-3">
@@ -383,7 +386,7 @@ export function PayoutChart({ result }: { result: CalcResult }) {
             <tr>
               <th className="py-1 font-normal">年龄</th>
               <th className="py-1 font-normal">累计领取</th>
-              <th className="py-1 font-normal">累计缴费</th>
+              <th className="py-1 font-normal">个人累计缴费</th>
               <th className="py-1 font-normal">月养老金</th>
             </tr>
           </thead>

@@ -70,9 +70,10 @@ textarea {
   position: relative;
 }
 
-/* On short laptop screens the full parameter console is taller than the
-   viewport; keep it usable with a scoped internal scroll. */
-@media (min-width: 1024px) and (max-height: 880px) {
+/* The desktop console is shorter than the viewport with both sections
+   collapsed. When the archive or advanced section opens, cap it so the
+   extra controls stay reachable. No scrollbar appears in the default state. */
+@media (min-width: 1024px) {
   .input-shell {
     max-height: calc(100vh - 2rem);
     overflow-y: auto;

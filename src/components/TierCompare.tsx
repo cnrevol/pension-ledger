@@ -150,7 +150,7 @@ export function TierCompare({ input, region, regionMap }: Props) {
             return (
               <g key={`monthly-${row.ratio}`}>
                 {Math.abs(row.ratio - input.ratio) < 1e-9 && (
-                  <circle cx="3" cy={cy - 3} r="2.5" fill={PAYOUT} />
+                  <rect x={0} y={cy - rowA / 2} width={3} height={rowA} fill={PAYOUT} />
                 )}
                 <text x={Math.abs(row.ratio - input.ratio) < 1e-9 ? 10 : 2} y={cy + 4} fontSize={compact ? 10 : 11} fill={INK}>
                   {Math.round(row.ratio * 100)}%
@@ -169,10 +169,10 @@ export function TierCompare({ input, region, regionMap }: Props) {
             );
           })}
 
-          <text x="0" y={panelBTop + 2} fontSize={compact ? 11 : 12} fill={INK}>累计缴费与累计领取（万元）</text>
+          <text x="0" y={panelBTop + 2} fontSize={compact ? 11 : 12} fill={INK}>个人累计缴费与累计领取（万元）</text>
           <g>
             <rect x={width - 150} y={panelBTop - 8} width="10" height="4" fill={CONTRIBUTION} />
-            <text x={width - 135} y={panelBTop - 2} fontSize={compact ? 9 : 10} fill={MUTED}>累计缴费</text>
+            <text x={width - 135} y={panelBTop - 2} fontSize={compact ? 9 : 10} fill={MUTED}>个人累计缴费</text>
             <rect x={width - 70} y={panelBTop - 8} width="10" height="4" fill={PAYOUT} />
             <text x={width - 55} y={panelBTop - 2} fontSize={compact ? 9 : 10} fill={MUTED}>累计领取</text>
           </g>
@@ -191,7 +191,7 @@ export function TierCompare({ input, region, regionMap }: Props) {
             return (
               <g key={`amount-${row.ratio}`}>
                 {Math.abs(row.ratio - input.ratio) < 1e-9 && (
-                  <circle cx="3" cy={cy - 3} r="2.5" fill={PAYOUT} />
+                  <rect x={0} y={cy - rowB / 2} width={3} height={rowB} fill={PAYOUT} />
                 )}
                 <text x={Math.abs(row.ratio - input.ratio) < 1e-9 ? 10 : 2} y={cy + 4} fontSize={compact ? 10 : 11} fill={INK}>
                   {Math.round(row.ratio * 100)}%
@@ -216,7 +216,7 @@ export function TierCompare({ input, region, regionMap }: Props) {
             <tr>
               <th className="py-1.5 font-normal">档次</th>
               <th className="py-1.5 font-normal">每月养老金</th>
-              <th className="py-1.5 font-normal">累计缴费</th>
+              <th className="py-1.5 font-normal">个人累计缴费</th>
               <th className="py-1.5 font-normal">到 {Math.round(input.lifeExpectancy)} 岁累计领取</th>
               <th className="py-1.5 font-normal">领取 / 缴费</th>
               <th className="py-1.5 font-normal">全部回收</th>
@@ -242,7 +242,7 @@ export function TierCompare({ input, region, regionMap }: Props) {
 
       <p className="mt-3 text-xs leading-5 text-stone-500">
         同一账户余额、同一缴费年限，只改变未来缴费档次；过去缴费按当前“过去平均档次”。
-        “领取 / 缴费”= 到 {Math.round(input.lifeExpectancy)} 岁累计领取 ÷ 累计缴费。
+        “领取 / 缴费”= 到 {Math.round(input.lifeExpectancy)} 岁累计领取 ÷ 个人累计缴费。
       </p>
     </section>
   );

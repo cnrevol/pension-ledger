@@ -6,6 +6,8 @@ import { formatAge, formatCurrency, formatWan } from '../lib/format';
 interface Props {
   result: CalcResult;
   onShare: () => void;
+  onCopyLink?: () => void;
+  copied?: boolean;
   children?: ReactNode;
 }
 
@@ -20,7 +22,7 @@ function Figure({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function ResultPanel({ result, onShare, children }: Props) {
+export function ResultPanel({ result, onShare, onCopyLink, copied = false, children }: Props) {
   const [formulaOpen, setFormulaOpen] = useState(false);
 
   useEffect(() => {
@@ -160,7 +162,7 @@ export function ResultPanel({ result, onShare, children }: Props) {
 
       <dl className="grid grid-cols-2 gap-px border border-stone-300 bg-stone-300 sm:grid-cols-4">
         <Figure label="累计领取" value={formatWan(result.cumulative.toLife)} />
-        <Figure label="累计缴费" value={formatWan(result.contributions.personalCash)} />
+        <Figure label="个人累计缴费" value={formatWan(result.contributions.personalCash)} />
         <Figure label="可继承余额" value={formatCurrency(result.inheritance.atLife)} />
         <Figure label="退休时账户" value={formatWan(result.contributions.accountAtRetirement)} />
       </dl>
@@ -203,13 +205,24 @@ export function ResultPanel({ result, onShare, children }: Props) {
         <p className="mt-3 text-xs leading-5 text-stone-500">{result.inheritance.note}</p>
       </details>
 
-      <button
-        type="button"
-        onClick={onShare}
-        className="w-full rounded-sm bg-[var(--color-vermilion)] px-4 py-3 text-sm text-white transition-opacity hover:opacity-90"
-      >
-        生成我的测算卡片
-      </button>
+      <div className={onCopyLink ? 'grid grid-cols-2 gap-2' : ''}>
+        <button
+          type="button"
+          onClick={onShare}
+          className="w-full rounded-sm bg-[var(--color-vermilion)] px-4 py-3 text-sm text-white transition-opacity hover:opacity-90"
+        >
+          生成我的测算卡片
+        </button>
+        {onCopyLink && (
+          <button
+            type="button"
+            onClick={onCopyLink}
+            className="w-full rounded-sm border border-stone-300 px-4 py-3 text-sm text-stone-700 transition-colors hover:border-stone-500"
+          >
+            {copied ? '已复制' : '复制方案链接'}
+          </button>
+        )}
+      </div>
 
       {formulaOpen && (
         <div

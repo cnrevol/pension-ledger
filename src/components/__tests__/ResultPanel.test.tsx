@@ -67,6 +67,18 @@ describe('ResultPanel', () => {
     expect(screen.getByText(/领取期为 0/)).toBeInTheDocument();
   });
 
+  it('renders a copy-link action when provided', () => {
+    render(
+      <ResultPanel
+        result={calculate(base, REGIONS)}
+        onShare={vi.fn()}
+        onCopyLink={vi.fn()}
+        copied={false}
+      />,
+    );
+    expect(screen.getByRole('button', { name: '复制方案链接' })).toBeInTheDocument();
+  });
+
   it('shows the formula with the actual values', async () => {
     render(<ResultPanel result={calculate(base, REGIONS)} onShare={vi.fn()} />);
     await userEvent.click(screen.getByRole('button', { name: '查看计算公式' }));
