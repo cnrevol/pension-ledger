@@ -10,7 +10,8 @@
     "preview": "astro preview",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
-    "check": "astro check"
+    "check": "astro check",
+    "deploy:drop": "node scripts/deploy-drop.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.10",

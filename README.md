@@ -26,17 +26,45 @@ pnpm build
 
 ## 部署
 
-构建命令统一为 `pnpm build`，输出目录 `dist`。三个 host 共用同一份产物：
+构建命令统一为 `pnpm build`，输出目录 `dist`。同一份产物可发到多个 host。
 
-| 目标 | 构建命令 | 环境变量 |
+### 当前线上地址
+
+| 目标 | 地址 | 状态 |
 |---|---|---|
-| GitHub Pages | `pnpm build` | `PUBLIC_SITE_URL=https://cnrevol.github.io`、`BASE_PATH=/pension-ledger` |
-| Cloudflare Pages | `pnpm build` | `PUBLIC_SITE_URL=https://你的域名`、`BASE_PATH=/` |
-| EdgeOne Pages | `pnpm build` | `PUBLIC_SITE_URL=https://你的域名`、`BASE_PATH=/` |
+| 花生壳 Drop（国内） | https://8wh4w2.gicp.fun | 已上线，国内直连、微信可直接打开 |
+| GitHub Pages | https://cnrevol.github.io/pension-ledger/ | 已上线，海外/备份 |
 
-GitHub Pages 由 `.github/workflows/deploy.yml` 自动发布。推送 `main` 后，在仓库 Settings → Pages 选择 "GitHub Actions"。
+### 花生壳 Drop（国内主入口）
 
-国内访问建议以 EdgeOne Pages 为主入口；GitHub Pages 与 Cloudflare Pages 作为海外与备份。
+国内免备案、免费静态托管。**注意该 host 有三个坑**，`scripts/deploy-drop.mjs` 已全部处理：
+
+1. 站点从二级域名根路径提供服务 → 构建必须用 `BASE_PATH=/`（否则资源 404）。
+2. 只支持根目录的 index，子目录 `/method/` 返回空响应 → 构建用 `build.format: 'file'`，页面输出为 `method.html`。
+3. `file-hosting update` 只接受 `.zip`，且压缩包内文件名必须是正斜杠。
+
+> 对外只用 https://8wh4w2.gicp.fun 这个二级域名形式。同一资源的 `/s/8wh4w2` 路径短链会返回页面但静态资源 404，不要分享该形式。
+
+重新发布（改完代码后一条命令）：
+
+```bash
+pnpm deploy:drop
+```
+
+资源 ID 与域名可用环境变量覆盖：`DROP_RESOURCE_ID`、`DROP_SITE_URL`。
+
+### GitHub Pages
+
+由 `.github/workflows/deploy.yml` 自动发布，推送 `main` 后生效。仓库 Settings → Pages 需选择 "GitHub Actions"。
+
+### 其他 host
+
+| 目标 | 环境变量 |
+|---|---|
+| Cloudflare Pages | `PUBLIC_SITE_URL=https://你的域名`、`BASE_PATH=/` |
+| EdgeOne Pages | `PUBLIC_SITE_URL=https://你的域名`、`BASE_PATH=/` |
+
+EdgeOne Pages（腾讯云）功能最接近 GitHub Pages，支持 Git 推送自动部署、国内节点免费公测，但需要在腾讯云控制台绑定仓库，未纳入本仓库自动化。
 
 ## 上线前需要替换
 

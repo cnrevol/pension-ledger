@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 const checks = [
   ['dist/index.html', ['养老账本', '免责声明', '测算']],
-  ['dist/method/index.html', ['计发月数', '数据版本', '计发基数']],
+  ['dist/method.html', ['计发月数', '数据版本', '计发基数']],
 ];
 
 for (const [file, needles] of checks) {

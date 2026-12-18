@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { calculate } from '../core/calc';
 import type { CalcInput, RegionPolicy } from '../core/types';
 import { getRegion, REGIONS } from '../data/regions';
@@ -12,6 +12,7 @@ import { useScenarios } from '../lib/useScenarios';
 import { BaselineDelta } from './BaselineDelta';
 import { CTA } from './CTA';
 import { InputPanel } from './InputPanel';
+import { MobileQuickControls } from './MobileQuickControls';
 import { PayoutChart } from './PayoutChart';
 import { ResultPanel } from './ResultPanel';
 import { ScenarioLibrary } from './ScenarioLibrary';
@@ -42,6 +43,8 @@ export function Calculator() {
   const [urlWarning, setUrlWarning] = useState(false);
   const [baseline, setBaseline] = useState<CalcInput | null>(null);
   const [copied, setCopied] = useState(false);
+  const [mobileParamsOpen, setMobileParamsOpen] = useState(false);
+  const mobilePanelRef = useRef<HTMLDetailsElement>(null);
   const scenarioState = useScenarios();
   const shareRef = useDialogFocus(shareOpen, () => setShareOpen(false));
 
@@ -116,6 +119,13 @@ export function Calculator() {
     : `${window.location.origin}${window.location.pathname}${encodeState(input)}`;
   const impossible = result.qualification.impossible === true;
 
+  function openFullParams() {
+    setMobileParamsOpen(true);
+    window.setTimeout(() => {
+      mobilePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }
+
   function loadScenario(scenario: SavedScenario) {
     setInput(scenarioToInput(scenario));
     setBaseline(null);
@@ -151,7 +161,12 @@ export function Calculator() {
           {isDesktop ? (
             <InputPanel value={input} onChange={handleChange} regions={REGIONS} />
           ) : (
-            <details className="rounded-md border border-stone-300 bg-white/80 p-4">
+            <details
+              ref={mobilePanelRef}
+              open={mobileParamsOpen}
+              onToggle={(event) => setMobileParamsOpen(event.currentTarget.open)}
+              className="rounded-md border border-stone-300 bg-white p-4"
+            >
               <summary className="cursor-pointer text-sm font-medium text-stone-700">调整测算参数</summary>
               <div className="mt-4">
                 <InputPanel value={input} onChange={handleChange} regions={REGIONS} bare />
@@ -180,6 +195,15 @@ export function Calculator() {
               />
             )}
             {!impossible && <PayoutChart result={result} baseline={baselineResult} />}
+            {!impossible && (
+              <MobileQuickControls
+                input={input}
+                region={region}
+                result={result}
+                onChange={handleChange}
+                onOpenFull={openFullParams}
+              />
+            )}
             {!impossible && (
               <TierCompare input={input} region={region} regionMap={regionMap} />
             )}

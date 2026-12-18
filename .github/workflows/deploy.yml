@@ -29,7 +29,7 @@ jobs:
       - run: pnpm build
         env:
           PUBLIC_SITE_URL: https://cnrevol.github.io
-          BASE_PATH: /pension-ledger
+          BASE_PATH: /pension-ledger/
       - uses: actions/configure-pages@v5
         with:
           enablement: true

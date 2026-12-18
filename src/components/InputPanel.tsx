@@ -61,12 +61,12 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
     <section data-testid="input-panel" className={bare ? '' : 'rounded-md border border-stone-300 bg-white p-4'}>
       {!bare && <h2 className="mb-2 font-serif text-lg text-stone-900">测算参数</h2>}
 
-      <div className="space-y-3 text-sm">
+      <div className="space-y-3 text-xs">
         <div className="border-b border-stone-200 pb-3">
           <button
             type="button"
             onClick={() => setArchiveOpen((open) => !open)}
-            className="flex w-full items-center justify-between text-sm text-stone-600"
+            className="flex w-full items-center justify-between text-xs text-stone-600"
           >
             <span>个人档案与历史缴费</span>
             <span className="text-xs text-stone-500" aria-hidden="true">{archiveOpen ? '收起' : '展开'}</span>
@@ -83,7 +83,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
                       sex: e.target.value as CalcInput['sex'],
                       retirementAgeOverride: undefined,
                     })}
-                    className="w-full rounded-sm border border-stone-300 bg-white px-3 py-2"
+                    className="w-full rounded-sm border border-stone-300 bg-white px-2 py-1.5"
                   >
                     <option value="male">男</option>
                     <option value="female55">女（原 55）</option>
@@ -97,7 +97,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
                     type="month"
                     value={value.birth}
                     onChange={(e) => onChange({ birth: e.target.value, retirementAgeOverride: undefined })}
-                    className="w-full rounded-sm border border-stone-300 px-3 py-2"
+                    className="w-full rounded-sm border border-stone-300 px-2 py-1.5"
                   />
                 </div>
               </div>
@@ -112,7 +112,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
                     step={0.5}
                     value={value.paidYears}
                     onChange={(e) => onChange({ paidYears: Number(e.target.value) })}
-                    className="w-full rounded-sm border border-stone-300 px-3 py-2"
+                    className="w-full rounded-sm border border-stone-300 px-2 py-1.5"
                   />
                 </div>
                 <div>
@@ -121,7 +121,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
                     id="pastRatio"
                     value={value.pastRatio}
                     onChange={(e) => onChange({ pastRatio: Number(e.target.value) })}
-                    className="w-full rounded-sm border border-stone-300 bg-white px-3 py-2"
+                    className="w-full rounded-sm border border-stone-300 bg-white px-2 py-1.5"
                   >
                     {region.tiers.map((tier) => (
                       <option key={tier.ratio} value={tier.ratio}>{ratioLabel(tier.ratio)}</option>
@@ -142,7 +142,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
               id="region"
               value={value.regionId}
               onChange={(e) => handleRegion(e.target.value as RegionId)}
-              className="w-full rounded-sm border border-stone-300 bg-white px-2 py-1.5 text-sm"
+              className="w-full rounded-sm border border-stone-300 bg-white px-2 py-1.5 text-xs"
             >
               {REGION_OPTIONS.map((option) => (
                 <option key={option.id} value={option.id}>{option.name}</option>
@@ -186,7 +186,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
                     base60: value.customBases?.base60 ?? 4200,
                   },
                 })}
-                className="w-full rounded-sm border border-stone-300 px-3 py-2"
+                className="w-full rounded-sm border border-stone-300 px-2 py-1.5"
               />
             </div>
             <div>
@@ -201,7 +201,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
                     base60: Number(e.target.value),
                   },
                 })}
-                className="w-full rounded-sm border border-stone-300 px-3 py-2"
+                className="w-full rounded-sm border border-stone-300 px-2 py-1.5"
               />
             </div>
           </div>
@@ -225,16 +225,46 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
         </div>
 
         <div>
-          <label htmlFor="monthlyPayment" className="mb-1 block text-stone-500">当前月缴（元）</label>
-          <input
-            id="monthlyPayment"
-            type="number"
-            min={0}
-            step={10}
-            value={Math.round(value.monthlyPayment ?? currentBase * personalRate)}
-            onChange={(e) => onChange({ monthlyPayment: Number(e.target.value) })}
-            className="w-full rounded-sm border border-stone-300 px-3 py-2"
-          />
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label htmlFor="monthlyPayment" className="mb-1 block text-stone-500">当前月缴（元）</label>
+              <input
+                id="monthlyPayment"
+                type="number"
+                min={0}
+                step={10}
+                value={Math.round(value.monthlyPayment ?? currentBase * personalRate)}
+                onChange={(e) => onChange({ monthlyPayment: Number(e.target.value) })}
+                className="w-full rounded-sm border border-stone-300 px-2 py-1.5"
+              />
+            </div>
+            <div>
+              <label htmlFor="retirementAge" className="mb-1 block text-stone-500">
+                退休年龄（{bounds.legal.toFixed(1)} 岁）
+              </label>
+              <div className="flex gap-1">
+                <input
+                  id="retirementAge"
+                  type="number"
+                  min={bounds.min}
+                  max={bounds.max}
+                  step={0.5}
+                  value={value.retirementAgeOverride ?? Number(bounds.legal.toFixed(2))}
+                  onChange={(e) => onChange({
+                    retirementAgeOverride: e.target.value === '' ? undefined : Number(e.target.value),
+                  })}
+                  className="w-full min-w-0 rounded-sm border border-stone-300 px-2 py-1.5"
+                />
+                <button
+                  type="button"
+                  onClick={() => onChange({ retirementAgeOverride: undefined })}
+                  className="whitespace-nowrap rounded-sm border border-stone-300 px-1.5 py-1.5 text-[11px]"
+                >
+                  按政策
+                </button>
+              </div>
+            </div>
+          </div>
           <p className="mt-1 text-xs leading-4 text-stone-500">
             当前基数 {formatCurrency(currentBase)} 元/月，100% 基数 {formatCurrency(region.avgWage)} 元/月。
             {value.identity === 'flexible'
@@ -253,7 +283,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
               step={1000}
               value={value.accountBalance}
               onChange={(e) => onChange({ accountBalance: Number(e.target.value) })}
-              className="w-full rounded-sm border border-stone-300 px-3 py-2"
+              className="w-full rounded-sm border border-stone-300 px-2 py-1.5"
             />
           </div>
           <div>
@@ -266,35 +296,8 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
               step={0.5}
               value={value.futureYears}
               onChange={(e) => onChange({ futureYears: Number(e.target.value) })}
-              className="w-full rounded-sm border border-stone-300 px-3 py-2"
+              className="w-full rounded-sm border border-stone-300 px-2 py-1.5"
             />
-          </div>
-        </div>
-
-        <div>
-          <label htmlFor="retirementAge" className="mb-1 block text-stone-500">
-            退休年龄（政策推算 {bounds.legal.toFixed(1)} 岁）
-          </label>
-          <div className="flex gap-2">
-            <input
-              id="retirementAge"
-              type="number"
-              min={bounds.min}
-              max={bounds.max}
-              step={0.5}
-              value={value.retirementAgeOverride ?? Number(bounds.legal.toFixed(2))}
-              onChange={(e) => onChange({
-                retirementAgeOverride: e.target.value === '' ? undefined : Number(e.target.value),
-              })}
-              className="w-full rounded-sm border border-stone-300 px-3 py-2"
-            />
-            <button
-              type="button"
-              onClick={() => onChange({ retirementAgeOverride: undefined })}
-              className="whitespace-nowrap rounded-sm border border-stone-300 px-3 py-2"
-            >
-              按政策
-            </button>
           </div>
         </div>
 
@@ -318,7 +321,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
           <button
             type="button"
             onClick={() => setAdvancedOpen((open) => !open)}
-            className="flex w-full items-center justify-between text-sm text-stone-600"
+            className="flex w-full items-center justify-between text-xs text-stone-600"
           >
             <span>高级假设</span>
             <span className="text-xs text-stone-500" aria-hidden="true">{advancedOpen ? '收起' : '展开'}</span>
@@ -334,7 +337,7 @@ export function InputPanel({ value, onChange, regions, bare = false }: Props) {
                     futureRatio: Number(e.target.value),
                     monthlyPayment: undefined,
                   })}
-                  className="w-full rounded-sm border border-stone-300 bg-white px-3 py-2"
+                  className="w-full rounded-sm border border-stone-300 bg-white px-2 py-1.5"
                 >
                   {region.tiers.map((tier) => (
                     <option key={tier.ratio} value={tier.ratio}>{ratioLabel(tier.ratio)}</option>

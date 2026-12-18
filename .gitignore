@@ -7,6 +7,10 @@ dist/
 .astro/
 .output/
 coverage/
+dist-upload.zip
+
+# hsk-cli local state (花生壳 Drop deploy registry)
+.hsk/
 
 # env
 .env
