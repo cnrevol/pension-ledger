@@ -43,6 +43,12 @@ body {
   outline-offset: 2px;
 }
 
+/* Labels and hints are 12px; typed values stay one step larger. */
+[data-testid="input-panel"] input,
+[data-testid="input-panel"] select {
+  font-size: 13px;
+}
+
 button,
 a,
 summary,
